@@ -8,17 +8,19 @@ Cada milestone incluye un prompt listo para pegar en Claude Code.
 
 ## M0 · Base técnica
 
-- [ ] Proyecto Vite + TypeScript (strict) + Phaser 4, con `npm run dev/build/test/lint`.
-- [ ] ESLint + Prettier + Vitest configurados; un test de ejemplo pasa.
-- [ ] Estructura de carpetas de `docs/spec.md` (sección "Arquitectura y estructura del proyecto"), con archivos vacíos o mínimos donde haga falta.
-- [ ] `.gitignore` y repo git inicializado.
-- [ ] Copiar `References/LastBlockBackgroundMusic.mp3` a `public/assets/audio/last-block-theme.mp3`.
-- [ ] Escena con un mapa isométrico de prueba de 48×48 tiles generado en código (rombos de calle, banqueta y 4 bloques de "casa" como cubos).
-- [ ] Cámara: WASD con aceleración suave y límites del mapa, zoom con la rueda en pasos enteros (1×, 2×, 3×), `pixelArt: true`.
-- [ ] Un sprite placeholder (cápsula) en un tile, con orden de profundidad correcto respecto a los cubos.
-- [ ] Funciones de conversión tile ↔ pantalla isométrica con tests.
+- [x] Proyecto Vite + TypeScript (strict) + Phaser 4, con `npm run dev/build/test/lint`.
+- [x] ESLint + Prettier + Vitest configurados; un test de ejemplo pasa.
+- [x] Estructura de carpetas de `docs/spec.md` (sección "Arquitectura y estructura del proyecto"), con archivos vacíos o mínimos donde haga falta.
+- [x] `.gitignore` y repo git inicializado.
+- [x] Copiar `References/LastBlockBackgroundMusic.mp3` a `public/assets/audio/last-block-theme.mp3` (ya estaba en `public/assets/audio/`; solo se renombró).
+- [x] Escena con un mapa isométrico de prueba de 48×48 tiles generado en código (rombos de calle, banqueta y 4 bloques de "casa" como cubos).
+- [x] Cámara: WASD con aceleración suave y límites del mapa, zoom con la rueda en pasos enteros (1×, 2×, 3×), `pixelArt: true`.
+- [x] Un sprite placeholder (cápsula) en un tile, con orden de profundidad correcto respecto a los cubos.
+- [x] Funciones de conversión tile ↔ pantalla isométrica con tests.
 
-**Gate:** un mapa isométrico se ve y se recorre con la cámara, y `npm run test` pasa.
+**Gate:** un mapa isométrico se ve y se recorre con la cámara, y `npm run test` pasa. ✅
+
+**Pendiente / notas M0:** la cápsula recorre una ruta demo fija alrededor de la primera casa (solo para probar profundidad; se reemplaza por la simulación en M1). Overlay F3 mínimo (FPS, zoom, tile bajo el cursor). Lint prohíbe `phaser` y `Math.random` en `src/sim/`.
 
 **Prompt:**
 

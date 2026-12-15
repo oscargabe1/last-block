@@ -1,0 +1,8 @@
+{
+  "maxSpeed": 900,
+  "acceleration": 3200,
+  "deceleration": 4200,
+  "zoomLevels": [1, 2, 3],
+  "initialZoom": 2,
+  "boundsPadding": 64
+}

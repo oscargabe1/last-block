@@ -1,0 +1,20 @@
+{
+  "tileWidth": 64,
+  "tileHeight": 32,
+  "wallHeight": 32,
+  "floorDepth": -1000,
+  "actorDepthOffset": 0.5,
+  "colors": {
+    "background": "#0b0d10",
+    "street": "#2b2e33",
+    "streetLine": "#3a3d42",
+    "sidewalk": "#5a5852",
+    "grass": "#2f3b2a",
+    "wallTop": "#8b8478",
+    "wallLeft": "#5f5a52",
+    "wallRight": "#47433d",
+    "outline": "#14161a",
+    "survivor": "#3b7dd8",
+    "survivorHighlight": "#8fb8f0"
+  }
+}
