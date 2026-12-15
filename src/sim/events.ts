@@ -1,31 +1,78 @@
 import type { Vec } from './math';
 
-export type NoiseKind = 'walk' | 'run' | 'grapple' | 'moan';
+export type NoiseKind =
+  | 'walk'
+  | 'run'
+  | 'grapple'
+  | 'moan'
+  | 'shot'
+  | 'melee'
+  | 'loot'
+  | 'trail'
+  | 'barricade'
+  | 'distraction';
 
 export interface Noise {
   pos: Vec;
   radius: number;
   kind: NoiseKind;
-  /** Id del zombie que lo emitió (gemido) o null si viene del personaje. */
+  /** Id del zombie que lo emitió (gemido) o null si viene del personaje o del mundo. */
   sourceId: number | null;
 }
 
-export type SurvivorAction = 'explore' | 'flee';
+export type ActionId =
+  | 'explore'
+  | 'loot'
+  | 'shoot'
+  | 'melee'
+  | 'flee'
+  | 'hide'
+  | 'barricade'
+  | 'reload'
+  | 'rest'
+  | 'goToSignal';
+
 export type MatchResult = 'survived' | 'died';
+export type ScoreCategory =
+  | 'survived'
+  | 'houseFirstEntry'
+  | 'grappleEscaped'
+  | 'meleeKill'
+  | 'firearmKill'
+  | 'lootPoint'
+  | 'headshotBonus';
+export type KillCause = 'firearm' | 'melee' | 'finisher';
 
 /** Eventos que emite la simulación; el render (log, sonido, puntaje) se suscribe. */
 export interface SimEventMap {
   noise: Noise;
   zombieSpawned: { id: number; pos: Vec; wave: number | null };
-  waveSpawned: { wave: number; count: number };
+  waveSpawned: { wave: number; count: number; targetHouse: number | null };
   zombieSawSurvivor: { id: number };
   zombieLostSurvivor: { id: number };
-  survivorDecision: { action: SurvivorAction; reason: string };
+  actionChanged: {
+    action: ActionId;
+    prev: ActionId | null;
+    visible: number;
+    targetHouse: number | null;
+    panic: boolean;
+  };
   houseEntered: { houseId: number; first: boolean };
-  houseExplored: { houseId: number };
-  grappleStarted: { zombieId: number; duration: number };
+  grappleStarted: { zombieId: number; duration: number; medkit: boolean };
   grappleEnded: { zombieId: number; finished: boolean; woundSeconds: number };
-  zombieKilled: { id: number; cause: 'finisher' };
+  shotFired: { weapon: string; targetId: number; hit: boolean; headshot: boolean };
+  meleeHit: { weapon: string; targetId: number };
+  zombieKilled: { id: number; cause: KillCause; headshot: boolean; weapon: string };
+  reloaded: { weapon: string; rounds: number };
+  lootCollected: { pointId: number; houseId: number; items: string[]; fumbled: boolean };
+  itemUsed: { item: string };
+  itemThrown: { item: string; pos: Vec };
+  radioCalled: { pos: Vec; contents: string };
+  barricadeBuilt: { houseId: number; pos: Vec; material: 'tape' | 'furniture' };
+  barricadeBroken: { houseId: number; pos: Vec };
+  trailStarted: { houseId: number };
+  panicStarted: Record<string, never>;
+  scoreAwarded: { category: ScoreCategory; points: number; multiplier: number };
   survivorDied: { zombieId: number; time: number };
   matchEnded: { result: MatchResult; time: number };
 }

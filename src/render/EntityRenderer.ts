@@ -19,12 +19,24 @@ export class EntityRenderer {
   private readonly survivor: Phaser.GameObjects.Image;
   private readonly zombies = new Map<number, Phaser.GameObjects.Image>();
   private readonly ring: Phaser.GameObjects.Graphics;
+  private readonly intent: Phaser.GameObjects.Text;
   /** Posición de pantalla interpolada del personaje (para la cámara). */
   survivorScreen = { x: 0, y: 0 };
 
   constructor(private readonly scene: Phaser.Scene) {
     this.survivor = scene.add.image(0, 0, TEX.survivor).setOrigin(ACTOR_ORIGIN.x, ACTOR_ORIGIN.y);
     this.ring = scene.add.graphics();
+    this.intent = scene.add
+      .text(0, 0, '', {
+        fontFamily: 'sans-serif',
+        fontSize: '14px',
+        color: '#ffffff',
+        backgroundColor: C.intentBubble,
+        padding: { x: 3, y: 1 },
+      })
+      .setOrigin(0.5, 1)
+      .setResolution(3)
+      .setDepth(Number.MAX_SAFE_INTEGER - 1);
   }
 
   update(world: World, alpha: number): void {
@@ -40,6 +52,13 @@ export class EntityRenderer {
     else if (s.woundTimer > 0) this.survivor.setTint(hex(C.woundTint));
 
     this.drawGrappleRing(world, ss);
+    // Icono de intención sobre la cabeza (ojo = explorar, mano = saquear, cruz = combate…).
+    const icons = renderConfig.intentIcons as Record<string, string>;
+    const action = s.ai.current;
+    this.intent
+      .setText(action ? (icons[action] ?? '?') : '')
+      .setVisible(s.alive && !s.grapple && action !== null)
+      .setPosition(ss.x, ss.y - ACTOR_SIZE.h - 4);
 
     const seen = new Set<number>();
     for (const z of world.zombies) {
@@ -53,7 +72,7 @@ export class EntityRenderer {
       const sc = tileToScreen(p.x, p.y);
       img.setPosition(sc.x, sc.y).setDepth(depthFor(p.x, p.y, renderConfig.actorDepthOffset));
       // Derribado: acostado.
-      img.setAngle(z.state === 'knockdown' ? 90 : 0);
+      img.setAngle(z.state === 'knockdown' ? 90 : z.state === 'stunned' ? 20 : 0);
     }
     for (const [id, img] of this.zombies) {
       if (!seen.has(id)) {

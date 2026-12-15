@@ -1,41 +1,38 @@
+import aiData from '../../data/ai.json';
 import survivorData from '../../data/survivor.json';
-import { followPath } from '../movement';
-import { woundSpeedMultiplier } from '../rules/grapple';
 import type { World } from '../World';
 
 const N = survivorData.noise;
-const ST = survivorData.stamina;
 
-/** Ejecuta la acción elegida: movimiento, aguante, herida, ruido y entrada a casas. */
-export function updateSurvivor(world: World, dt: number): void {
+/** Antes de ejecutar la acción: temporizadores y banderas del tick. */
+export function preUpdateSurvivor(world: World, dt: number): void {
+  const s = world.survivor;
+  s.movedThisTick = 0;
+  s.resting = false;
+  if (s.woundTimer > 0) s.woundTimer = Math.max(0, s.woundTimer - dt);
+  const ai = s.ai;
+  if (ai.throwCooldown > 0) ai.throwCooldown = Math.max(0, ai.throwCooldown - dt);
+  if (ai.impulseTimer > 0) ai.impulseTimer = Math.max(0, ai.impulseTimer - dt);
+  if (ai.impulseCheckTimer > 0) ai.impulseCheckTimer = Math.max(0, ai.impulseCheckTimer - dt);
+}
+
+/** Después de la acción: aguante, ruido de pasos y entrada a casas. */
+export function postUpdateSurvivor(world: World, dt: number): void {
   const s = world.survivor;
   if (!s.alive) return;
-  if (s.woundTimer > 0) s.woundTimer = Math.max(0, s.woundTimer - dt);
-  if (s.ai.lingerTimer > 0) s.ai.lingerTimer = Math.max(0, s.ai.lingerTimer - dt);
+  if (s.mode === 'grappled') s.running = false;
 
-  if (s.mode === 'grappled') {
-    s.stamina = Math.min(1, s.stamina + dt / s.derived.recoverSeconds);
-    return;
-  }
-
-  // Correr solo al huir y con aguante.
-  const wantsRun = s.mode === 'flee' && s.path.length > 0;
-  if (wantsRun && (s.running ? s.stamina > 0 : s.stamina >= ST.minStaminaToStartRun)) {
-    s.running = true;
+  if (s.running) {
+    s.stamina = Math.max(0, s.stamina - dt / s.derived.sprintSeconds);
+    if (s.stamina === 0) s.running = false;
   } else {
-    s.running = false;
+    const regen = s.resting ? aiData.considerations.rest.regenMultiplier : 1;
+    s.stamina = Math.min(1, s.stamina + (regen * dt) / s.derived.recoverSeconds);
   }
-
-  const base = s.running ? s.derived.runSpeed : s.derived.walkSpeed;
-  const moved = followPath(s, base * woundSpeedMultiplier(s.woundTimer), dt);
-
-  if (s.running) s.stamina = Math.max(0, s.stamina - dt / s.derived.sprintSeconds);
-  else s.stamina = Math.min(1, s.stamina + dt / s.derived.recoverSeconds);
-  if (s.stamina === 0) s.running = false;
 
   // Ruido al moverse (cada 0.5 s mientras camina/corre).
   s.noiseTimer -= dt;
-  if (moved > 0 && s.noiseTimer <= 0) {
+  if (s.movedThisTick > 0 && s.noiseTimer <= 0) {
     s.noiseTimer = N.emitIntervalSeconds;
     world.emitNoise({
       pos: { ...s.pos },

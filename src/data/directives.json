@@ -1,0 +1,35 @@
+{
+  "default": { "aggression": 50, "weaponsUse": 50, "exploration": 50, "risk": 50 },
+  "presets": [
+    {
+      "id": "ghost",
+      "name": "Fantasma",
+      "text": "Sigilo, evita zombies",
+      "values": { "aggression": 10, "weaponsUse": 10, "exploration": 55, "risk": 30 }
+    },
+    {
+      "id": "exterminator",
+      "name": "Exterminador",
+      "text": "Agresivo, fuego libre",
+      "values": { "aggression": 95, "weaponsUse": 100, "exploration": 45, "risk": 80 }
+    },
+    {
+      "id": "entrenched",
+      "name": "Atrincherado",
+      "text": "Busca una casa y la barrica",
+      "values": { "aggression": 35, "weaponsUse": 55, "exploration": 5, "risk": 40 }
+    },
+    {
+      "id": "looter",
+      "name": "Saqueador",
+      "text": "Explora y junta suministros",
+      "values": { "aggression": 30, "weaponsUse": 40, "exploration": 95, "risk": 45 }
+    }
+  ],
+  "labels": {
+    "aggression": ["Agresividad", "Evitar zombies", "Buscarlos"],
+    "weaponsUse": ["Uso de armas", "Silencioso", "Fuego libre"],
+    "exploration": ["Exploración", "Refugio", "Saquear todo"],
+    "risk": ["Riesgo", "Conservador", "Temerario"]
+  }
+}

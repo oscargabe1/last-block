@@ -4,6 +4,8 @@ import type { Grid } from './Grid';
 export interface PathOptions {
   /** Costo extra por entrar a un tile (p. ej. cerca de zombies). */
   extraCost?: (x: number, y: number) => number;
+  /** Tiles transitables (por defecto grid.isWalkable). */
+  walkable?: (x: number, y: number) => boolean;
   /** Límite de nodos expandidos, para acotar el costo por tick. */
   maxExpanded?: number;
 }
@@ -79,7 +81,8 @@ class Heap {
  */
 export function findPath(grid: Grid, start: Vec, goal: Vec, opts: PathOptions = {}): Vec[] | null {
   const { width, height } = grid;
-  if (!grid.isWalkable(goal.x, goal.y) || !grid.inBounds(start.x, start.y)) return null;
+  const walk = opts.walkable ?? ((x: number, y: number) => grid.isWalkable(x, y));
+  if (!walk(goal.x, goal.y) || !grid.inBounds(start.x, start.y)) return null;
   if (start.x === goal.x && start.y === goal.y) return [];
 
   const n = width * height;
@@ -109,10 +112,9 @@ export function findPath(grid: Grid, start: Vec, goal: Vec, opts: PathOptions = 
     for (const [dx, dy, step] of DIRS) {
       const nx = cx + dx;
       const ny = cy + dy;
-      if (!grid.isWalkable(nx, ny)) continue;
+      if (!walk(nx, ny)) continue;
       // Diagonal: ambos ortogonales deben ser libres (no se cortan esquinas).
-      if (dx !== 0 && dy !== 0 && (!grid.isWalkable(cx + dx, cy) || !grid.isWalkable(cx, cy + dy)))
-        continue;
+      if (dx !== 0 && dy !== 0 && (!walk(cx + dx, cy) || !walk(cx, cy + dy))) continue;
       const ni = ny * width + nx;
       if (closed[ni]) continue;
       const cost = g[cur]! + step + (opts.extraCost?.(nx, ny) ?? 0);

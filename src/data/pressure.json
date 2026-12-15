@@ -1,0 +1,16 @@
+{
+  "trailStartSeconds": 40,
+  "trailBaseRadius": 2,
+  "trailGrowthPerStep": 2,
+  "trailStepSeconds": 10,
+  "trailPulseSeconds": 2,
+  "refugeStillSeconds": 10,
+  "restlessAnchorRadius": 4,
+  "restlessFullSeconds": 45,
+  "restlessGrowthMin": 0.4,
+  "restlessGrowthMax": 1.4,
+  "barricadeBreakSeconds": { "1": 10, "2": 7, "3": 4 },
+  "barricadeAttackRadius": 1.3,
+  "barricadeHitNoiseRadius": 5,
+  "barricadePathCost": 12
+}

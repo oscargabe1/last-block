@@ -1,0 +1,92 @@
+{
+  "traits": [
+    {
+      "id": "natural_runner",
+      "name": "Corredor nato",
+      "kind": "positive",
+      "text": "+20% duración de sprint",
+      "effects": { "sprintMultiplier": 1.2 }
+    },
+    {
+      "id": "hawk_eye",
+      "name": "Ojo de halcón",
+      "kind": "positive",
+      "text": "+2 tiles de radio de visión",
+      "effects": { "visionBonus": 2 }
+    },
+    {
+      "id": "quick_hands",
+      "name": "Manos rápidas",
+      "kind": "positive",
+      "text": "Recarga y saqueo 30% más rápidos",
+      "effects": { "handsMultiplier": 0.7 }
+    },
+    {
+      "id": "light_feet",
+      "name": "Pies ligeros",
+      "kind": "positive",
+      "text": "Caminar no genera ruido",
+      "effects": { "silentWalk": true }
+    },
+    {
+      "id": "cold_blood",
+      "name": "Sangre fría",
+      "kind": "positive",
+      "text": "No entra en pánico con 3+ zombies visibles",
+      "effects": { "noPanic": true }
+    },
+    {
+      "id": "scavenger",
+      "name": "Carroñero",
+      "kind": "positive",
+      "text": "+1 objeto por casa saqueada",
+      "effects": { "extraLootPerHouse": 1 }
+    },
+    {
+      "id": "asthmatic",
+      "name": "Asmático",
+      "kind": "negative",
+      "text": "El sprint se agota 40% antes",
+      "effects": { "sprintMultiplier": 0.6 }
+    },
+    {
+      "id": "clumsy",
+      "name": "Torpe",
+      "kind": "negative",
+      "text": "10% de probabilidad de hacer ruido al saquear",
+      "effects": { "fumbleChance": 0.1 }
+    },
+    {
+      "id": "nervous",
+      "name": "Nervioso",
+      "kind": "negative",
+      "text": "Con 2+ zombies cerca dispara con −30% de puntería",
+      "effects": { "nervousAimMultiplier": 0.7 }
+    },
+    {
+      "id": "myopic",
+      "name": "Miope",
+      "kind": "negative",
+      "text": "−2 tiles de visión",
+      "effects": { "visionBonus": -2 }
+    },
+    {
+      "id": "impulsive",
+      "name": "Impulsivo",
+      "kind": "negative",
+      "text": "Ignora a veces la directiva de sigilo y ataca",
+      "effects": { "impulsive": true }
+    }
+  ],
+  "rules": {
+    "nervousNearDistance": 4,
+    "nervousNearCount": 2,
+    "fumbleNoiseRadius": 6,
+    "panicVisibleCount": 3,
+    "panicAimMultiplier": 0.8,
+    "panicFleeMultiplier": 1.5,
+    "impulseCheckSeconds": 5,
+    "impulseChance": 0.25,
+    "impulseDurationSeconds": 3
+  }
+}

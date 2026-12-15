@@ -7,19 +7,16 @@ import {
   woundDuration,
   woundSpeedMultiplier,
 } from '../../src/sim/rules/grapple';
-import { DEFAULT_CHARACTER } from '../../src/sim/survivor/stats';
+import type { MatchConfig } from '../../src/sim/config';
 import { TICK_DT, World } from '../../src/sim/World';
 import { Zombie } from '../../src/sim/zombies/Zombie';
 import { openMap } from './helpers';
 
-function setup(character = DEFAULT_CHARACTER) {
-  const world = new World({
-    seed: 1,
-    map: openMap(20, 20),
-    survivorStart: { x: 10, y: 10 },
-    noSpawns: true,
-    character,
-  });
+function setup(config: Partial<MatchConfig> = {}) {
+  const world = new World(
+    { seed: 1, characterId: 'brooks', secondary: null, item: null, ...config },
+    { map: openMap(20, 20), survivorStart: { x: 10, y: 10 }, noSpawns: true },
+  );
   const add = (x: number, y: number) => {
     const z = new Zombie(world.nextZombieId++, { x, y }, Math.PI);
     z.state = 'chase';
@@ -100,26 +97,36 @@ describe('forcejeo', () => {
     expect(world.survivor.grapple?.zombieId).toBe(z.id);
   });
 
-  it('con arma cuerpo a cuerpo y Fuerza ≥ 7 remata al zombie', () => {
-    const kane = {
-      ...DEFAULT_CHARACTER,
-      stats: { ...DEFAULT_CHARACTER.stats, strength: 9 },
-      hasMeleeWeapon: true,
-    };
-    const { world, add } = setup(kane);
+  it('con arma cuerpo a cuerpo y Fuerza ≥ 7 remata al zombie (Kane con hacha)', () => {
+    const { world, add } = setup({ characterId: 'kane', secondary: 'axe' });
     const z = add(10.4, 10);
     checkContacts(world);
     runGrapple(world, 2.5);
     expect(z.state).toBe('dead');
+    expect(world.survivor.stats.meleeKills).toBe(1);
   });
 
-  it('sin arma no remata aunque tenga Fuerza alta', () => {
-    const strong = { ...DEFAULT_CHARACTER, stats: { ...DEFAULT_CHARACTER.stats, strength: 9 } };
-    const { world, add } = setup(strong);
+  it('sin arma no remata aunque tenga Fuerza alta (Kane solo con rifle)', () => {
+    const { world, add } = setup({ characterId: 'kane', secondary: null });
     const z = add(10.4, 10);
     checkContacts(world);
     runGrapple(world, 2.5);
     expect(z.state).toBe('knockdown');
+  });
+
+  it('Brazos de acero: Kane se libera 40% más rápido', () => {
+    const { world, add } = setup({ characterId: 'kane' });
+    add(10.4, 10);
+    checkContacts(world);
+    expect(world.survivor.grapple?.duration).toBeCloseTo(2.4 * 0.6);
+  });
+
+  it('el botiquín acorta el forcejeo una vez', () => {
+    const { world, add } = setup({ item: 'medkit' });
+    add(10.4, 10);
+    checkContacts(world);
+    expect(world.survivor.grapple?.duration).toBeCloseTo(2.85 * 0.5);
+    expect(world.survivor.inventory.medkit).toBe(0);
   });
 
   it('el ruido del forcejeo se repite mientras dura', () => {

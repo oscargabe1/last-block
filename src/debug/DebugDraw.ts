@@ -18,6 +18,7 @@ const STATE_LETTER: Record<string, string> = {
   lunge: 'L',
   grapple: 'G',
   knockdown: 'K',
+  stunned: 'S',
   dead: 'X',
 };
 

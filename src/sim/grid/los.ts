@@ -53,6 +53,11 @@ export function hasLineOfSight(grid: Grid, a: Vec, b: Vec): boolean {
 }
 
 /** Se puede caminar en línea recta entre a y b sin pisar tiles bloqueados. */
-export function hasClearWalk(grid: Grid, a: Vec, b: Vec): boolean {
-  return traverse(a, b, (x, y) => grid.isWalkable(x, y));
+export function hasClearWalk(
+  grid: Grid,
+  a: Vec,
+  b: Vec,
+  canEnter: (x: number, y: number) => boolean = (x, y) => grid.isWalkable(x, y),
+): boolean {
+  return traverse(a, b, canEnter);
 }

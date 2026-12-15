@@ -60,19 +60,27 @@ Cada milestone incluye un prompt listo para pegar en Claude Code.
 
 ## M2 · IA y customización
 
-- [ ] Utility AI: percibir → puntuar → ponderar → elegir con histéresis → ejecutar, cada 0.25 s.
-- [ ] Las 10 acciones del MVP con sus consideraciones, incluida la "inquietud".
-- [ ] Datos en `src/data/`: 4 personajes con stats y habilidad única, rasgos, armas, objetos, presets.
-- [ ] Directivas (4 sliders) y presets que se traducen en pesos de la IA.
-- [ ] Combate: disparo (acierto/headshot por Puntería), cuerpo a cuerpo, munición, recarga.
-- [ ] Puntaje, racha y presión contra el refugio (rastro tras 40 s, oleadas dirigidas, barricadas).
-- [ ] Pantalla de selección (personaje + rasgos + equipo + directivas + modificadores), usable en pantallas angostas.
-- [ ] Pantalla de resultados con desglose de puntos, semilla y botones reintentar / cambiar personaje.
-- [ ] Icono de intención sobre el personaje y log de eventos narrado.
-- [ ] Overlay F3 muestra el puntaje de cada acción en vivo.
-- [ ] Tests: misma semilla + misma configuración = mismo resultado; presets distintos producen acciones distintas.
+- [x] Utility AI: percibir → puntuar → ponderar → elegir con histéresis → ejecutar, cada 0.25 s.
+- [x] Las 10 acciones del MVP con sus consideraciones, incluida la "inquietud".
+- [x] Datos en `src/data/`: 4 personajes con stats y habilidad única, rasgos, armas, objetos, presets.
+- [x] Directivas (4 sliders) y presets que se traducen en pesos de la IA.
+- [x] Combate: disparo (acierto/headshot por Puntería), cuerpo a cuerpo, munición, recarga.
+- [x] Puntaje, racha y presión contra el refugio (rastro tras 40 s, oleadas dirigidas, barricadas).
+- [x] Pantalla de selección (personaje + rasgos + equipo + directivas + modificadores), usable en pantallas angostas.
+- [x] Pantalla de resultados con desglose de puntos, semilla y botones reintentar / cambiar personaje.
+- [x] Icono de intención sobre el personaje y log de eventos narrado.
+- [x] Overlay F3 muestra el puntaje de cada acción en vivo.
+- [x] Tests: misma semilla + misma configuración = mismo resultado; presets distintos producen acciones distintas.
 
-**Gate:** dos configuraciones distintas (por ejemplo Moreau "Fantasma" vs Kane "Exterminador") producen conductas visiblemente distintas con la misma semilla.
+**Gate:** dos configuraciones distintas (por ejemplo Moreau "Fantasma" vs Kane "Exterminador") producen conductas visiblemente distintas con la misma semilla. ✅
+
+**Notas / pendientes M2:**
+- Decisiones tomadas: UI de selección y resultados en HTML/CSS sobre el canvas (`src/ui/`); petardo y bengala se lanzan solos al huir o esconderse con 2+ zombies persiguiendo; Parkour de Cruz pospuesto a M3 (no hay vallas ni ventanas todavía); Barricar convierte un hueco de puerta en barricada (puertas completas en M3). El personaje pasa por sus propias barricadas; los zombies no.
+- Valores inventados (todos en `src/data/`): armas (`weapons.json`: vida de zombie 10–12, cuerpo 5, cuerpo a cuerpo 6, puños 3, cargadores, recargas, alcances), acierto 0.35 + 0.06·Puntería con caída por distancia, headshot 0.03·Puntería, aturdimiento 0.8 s, pánico (3+ visibles: −20% puntería, Huir ×1.5), Impulsivo (25% cada 5 s → 3 s de agresividad máxima), botiquín (forcejeo ×0.5), loot (`loot.json`), inquietud (`pressure.json`), pesos y consideraciones de la IA (`ai.json`).
+- Las armas con silenciador cuentan como "silenciosas" para la directiva de Uso de armas: Moreau Fantasma sí dispara (en silencio, con headshots), pero mucho menos que Kane.
+- Los modificadores de partida (densidad, munición escasa) y su multiplicador ya funcionan; M4 solo debe revisarlos.
+- Las posturas existen en la fórmula (w_postura = 1) y la acción "Ir a señal" está lista; el input de ambas llega en M4.
+- Balance actual (20 semillas, densidad media): Kane Exterminador sobrevive ~75%; Moreau Fantasma, Brooks Atrincherado y Cruz Saqueadora entre 0% y 30%. Hay que ajustar con F3.
 
 **Prompt:**
 

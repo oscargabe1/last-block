@@ -1,0 +1,122 @@
+{
+  "hysteresis": 0.1,
+  "directiveWeights": {
+    "comment": "Peso = lerp(min, max, slider/100) por cada slider que afecta a la acción; se multiplican.",
+    "explore": {
+      "exploration": [0.5, 1.4]
+    },
+    "loot": {
+      "exploration": [0.4, 1.5]
+    },
+    "shoot": {
+      "aggression": [0.35, 1.5],
+      "weaponsUse": [0.05, 1.6]
+    },
+    "melee": {
+      "aggression": [0.6, 1.4],
+      "weaponsUse": [1.4, 0.7]
+    },
+    "flee": {
+      "risk": [1.6, 0.55]
+    },
+    "hide": {
+      "aggression": [1.6, 0.3]
+    },
+    "barricade": {
+      "exploration": [1.6, 0.2]
+    },
+    "reload": {},
+    "rest": {},
+    "goToSignal": {}
+  },
+  "statWeights": {
+    "meleePerStrength": 0.06,
+    "meleeStrengthPivot": 5,
+    "hidePerStealth": 0.08,
+    "hideStealthPivot": 5,
+    "unarmedMeleeMultiplier": 0.6
+  },
+  "traitWeights": {
+    "scavengerLoot": 1.2
+  },
+  "considerations": {
+    "explore": {
+      "base": 0.55,
+      "noUnexploredFactor": 0.55,
+      "restlessMin": 0.45,
+      "safeDistance": 7
+    },
+    "loot": {
+      "base": 0.7,
+      "maxDistance": 30,
+      "distanceFactor": 0.5,
+      "needAmmoBoost": 0.4,
+      "zombieRadius": 4,
+      "safeDistance": 6
+    },
+    "shoot": {
+      "base": 0.8,
+      "tooCloseDistance": 2.0,
+      "tooCloseFactor": 0.35,
+      "threatCount": 3
+    },
+    "melee": {
+      "base": 0.8,
+      "maxDistance": 2.5,
+      "aloneRadius": 4,
+      "othersPenalty": 2
+    },
+    "flee": {
+      "base": 1.0,
+      "triggerDistance": 6,
+      "panicDistance": 1.5,
+      "countPerZombie": 0.25,
+      "countBase": 0.45,
+      "woundedBoost": 1.2
+    },
+    "hide": {
+      "base": 0.75,
+      "minDistance": 3,
+      "coverSearchRadius": 6,
+      "holdSeconds": 8,
+      "releaseDistance": 9,
+      "maxDistance": 6
+    },
+    "barricade": {
+      "base": 0.65,
+      "pressureRadius": 12,
+      "pressureCount": 3,
+      "workSeconds": 4
+    },
+    "reload": {
+      "base": 0.9,
+      "safeDistance": 4,
+      "partialFactor": 0.6
+    },
+    "rest": {
+      "base": 0.55,
+      "threshold": 0.6,
+      "regenMultiplier": 2
+    },
+    "goToSignal": {
+      "base": 0.9
+    }
+  },
+  "hunt": {
+    "aggressionThreshold": 70,
+    "memorySeconds": 20
+  },
+  "zombieAvoidRadius": 2,
+  "zombieAvoidCost": 8,
+  "flee": {
+    "candidates": 32,
+    "minDistance": 6,
+    "maxDistance": 12,
+    "directionWeight": 1,
+    "repathSeconds": 0.5
+  },
+  "silentWeapons": {
+    "maxNoise": 4,
+    "weaponsUseFloor": 65
+  }
+}

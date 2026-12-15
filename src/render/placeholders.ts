@@ -12,6 +12,8 @@ export const TEX = {
   wall: 'ph-wall',
   survivor: 'ph-survivor',
   zombie: 'ph-zombie',
+  loot: 'ph-loot',
+  barricade: 'ph-barricade',
 } as const;
 
 const C = renderConfig.colors;
@@ -103,7 +105,31 @@ function capsuleTexture(scene: Phaser.Scene, key: string, fill: string, highligh
   g.destroy();
 }
 
+function lootTexture(scene: Phaser.Scene): void {
+  const g = scene.make.graphics({}, false);
+  g.fillStyle(hex(C.outline)).fillRect(0, 0, 14, 11);
+  g.fillStyle(0xffffff).fillRect(1, 1, 12, 9);
+  g.fillStyle(hex(C.outline)).fillRect(1, 4, 12, 1);
+  g.generateTexture(TEX.loot, 14, 11);
+  g.destroy();
+}
+
+function barricadeTexture(scene: Phaser.Scene): void {
+  const g = scene.make.graphics({}, false);
+  const wood = hex(C.barricade);
+  g.lineStyle(5, hex(C.outline));
+  g.lineBetween(4, 4, 36, 26);
+  g.lineBetween(4, 26, 36, 4);
+  g.lineStyle(3, wood);
+  g.lineBetween(4, 4, 36, 26);
+  g.lineBetween(4, 26, 36, 4);
+  g.generateTexture(TEX.barricade, 40, 30);
+  g.destroy();
+}
+
 export function createPlaceholderTextures(scene: Phaser.Scene): void {
+  lootTexture(scene);
+  barricadeTexture(scene);
   floorTexture(scene, TEX.street, C.street, C.streetLine);
   floorTexture(scene, TEX.sidewalk, C.sidewalk, C.outline);
   floorTexture(scene, TEX.grass, C.grass, C.outline);

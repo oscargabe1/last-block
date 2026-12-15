@@ -1,0 +1,13 @@
+{
+  "points": {
+    "survived": 300,
+    "houseFirstEntry": 50,
+    "grappleEscaped": 20,
+    "meleeKill": 15,
+    "firearmKill": 10,
+    "lootPoint": 10,
+    "headshotBonus": 5
+  },
+  "streak": { "increment": 0.1, "max": 2.0, "resetSeconds": 20 },
+  "modifiers": { "highDensity": 1.5, "scarceAmmo": 1.3 }
+}

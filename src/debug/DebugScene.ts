@@ -1,19 +1,17 @@
 import Phaser from 'phaser';
-import renderConfig from '../data/render.json';
-import type { SimEventMap } from '../sim/events';
+import { formatClock } from '../render/format';
 import type { GameScene } from '../scenes/GameScene';
-import { formatClock } from '../scenes/HudScene';
 
 export const DEBUG_SCENE_KEY = 'Debug';
 
 /**
  * Panel de texto del overlay de debug (F3), en escena paralela para que no le afecte el zoom.
- * Lo dibujado en el mundo (conos, rutas, ruidos, estados) está en DebugDraw.
+ * Muestra el estado y el puntaje de cada acción de la IA en vivo. Lo dibujado en el mundo
+ * (conos, rutas, ruidos, estados) está en DebugDraw.
  */
 export class DebugScene extends Phaser.Scene {
   private gameScene!: GameScene;
   private text!: Phaser.GameObjects.Text;
-  private log: string[] = [];
 
   constructor() {
     super(DEBUG_SCENE_KEY);
@@ -21,44 +19,24 @@ export class DebugScene extends Phaser.Scene {
 
   init(data: { game: GameScene }): void {
     this.gameScene = data.game;
-    this.log = [];
   }
 
   create(): void {
     this.text = this.add
-      .text(8, 8, '', {
+      .text(8, 0, '', {
         fontFamily: 'monospace',
-        fontSize: '12px',
+        fontSize: '11px',
         color: '#e8e8e8',
-        backgroundColor: '#000000aa',
+        backgroundColor: '#000000cc',
         padding: { x: 6, y: 4 },
       })
+      .setOrigin(0, 1)
       .setVisible(false);
 
-    const onF3 = (e: KeyboardEvent) => {
+    this.input.keyboard?.on(Phaser.Input.Keyboard.Events.KEY_DOWN + 'F3', (e: KeyboardEvent) => {
       e.preventDefault();
       this.registry.set('debug', !(this.registry.get('debug') === true));
-    };
-    this.input.keyboard?.on(Phaser.Input.Keyboard.Events.KEY_DOWN + 'F3', onF3);
-
-    const ev = this.gameScene.world.events;
-    const push = (msg: string) => {
-      this.log.push(`${formatClock(this.gameScene.world.timeLeft)} ${msg}`);
-      if (this.log.length > renderConfig.debug.eventLogLines) this.log.shift();
-    };
-    const handlers: { [K in keyof SimEventMap]?: (e: SimEventMap[K]) => void } = {
-      survivorDecision: (e) => push(`decide ${e.action}: ${e.reason}`),
-      houseEntered: (e) => push(`entra a casa ${e.houseId + 1}${e.first ? ' (primera vez)' : ''}`),
-      houseExplored: (e) => push(`exploró casa ${e.houseId + 1}`),
-      grappleStarted: (e) => push(`FORCEJEO con z${e.zombieId} (${e.duration.toFixed(2)} s)`),
-      grappleEnded: (e) => push(`se libera de z${e.zombieId}${e.finished ? ' y lo remata' : ''}`),
-      survivorDied: (e) => push(`MUERE (segundo contacto: z${e.zombieId})`),
-      waveSpawned: (e) => push(`oleada ${e.wave}: +${e.count} zombies`),
-      matchEnded: (e) => push(`fin: ${e.result}`),
-    };
-    for (const [k, h] of Object.entries(handlers)) {
-      ev.on(k as keyof SimEventMap, h as (e: unknown) => void);
-    }
+    });
   }
 
   override update(): void {
@@ -73,19 +51,40 @@ export class DebugScene extends Phaser.Scene {
     const counts = new Map<string, number>();
     for (const z of w.zombies) counts.set(z.state, (counts.get(z.state) ?? 0) + 1);
     const byState = [...counts].map(([k, n]) => `${k} ${n}`).join(' · ');
-    this.text.setText(
-      [
-        `FPS ${this.game.loop.actualFps.toFixed(0)} · zoom ${g.cameraController.zoom}× · tile (${t.x}, ${t.y}) ${kind}`,
-        `semilla ${w.seed} · tick ${w.tick} · ${formatClock(w.timeLeft)} · oleada ${w.spawner.wave}`,
-        `${s.character.name}: ${s.mode}${s.running ? ' (corre)' : ''} · aguante ${(s.stamina * 100).toFixed(0)}%` +
-          (s.woundTimer > 0 ? ` · herido ${s.woundTimer.toFixed(1)} s` : '') +
-          (s.grapple ? ` · forcejeo ${s.grapple.remaining.toFixed(1)} s` : '') +
-          ` · ve ${s.visibleZombieIds.length}`,
-        `zombies ${w.zombies.length}: ${byState}`,
-        'estados: W deambular · I investigar · C perseguir · L lunge · G forcejeo · K derribado',
-        '',
-        ...this.log,
-      ].join('\n'),
-    );
+    const pad = (v: string, n: number) => v.padEnd(n);
+    const num = (v: number) => v.toFixed(2).padStart(5);
+    const scores = [...s.ai.scores]
+      .sort((a, b) => b.final - a.final)
+      .map((sc) => {
+        const mark = sc.id === s.ai.current ? '▶' : ' ';
+        const cons = Object.entries(sc.considerations)
+          .map(([k, v]) => `${k} ${v.toFixed(2)}`)
+          .join(', ');
+        return `${mark} ${pad(sc.id, 10)} ${num(sc.raw)} ×${num(sc.weight)} = ${num(sc.final)}  ${cons}`;
+      });
+    const r = w.refuge;
+    this.text
+      .setPosition(8, this.scale.height - 8)
+      .setText(
+        [
+          `FPS ${this.game.loop.actualFps.toFixed(0)} · zoom ${g.cameraController.zoom}× · tile (${t.x}, ${t.y}) ${kind}`,
+          `semilla ${w.seed} · tick ${w.tick} · ${formatClock(w.timeLeft)} · oleada ${w.spawner.wave} · zombies ${w.zombies.length}: ${byState}`,
+          `aguante ${(s.stamina * 100).toFixed(0)}% · ve ${s.ai.visibleIds.length}` +
+            (s.woundTimer > 0 ? ` · herido ${s.woundTimer.toFixed(1)} s` : '') +
+            (s.grapple ? ` · forcejeo ${s.grapple.remaining.toFixed(1)} s` : '') +
+            ` · inquietud ${(r.restlessness * 100).toFixed(0)}%` +
+            (r.building >= 0
+              ? ` · en ${w.houseName(r.building)} ${r.buildingTime.toFixed(0)} s`
+              : '') +
+            (r.lastRefuge !== null ? ` · refugio ${w.houseName(r.lastRefuge)}` : '') +
+            (s.ai.impulseTimer > 0 ? ' · IMPULSO' : '') +
+            (s.ai.panic ? ' · PÁNICO' : ''),
+          '',
+          '  acción       raw ×  peso = final  consideraciones',
+          ...scores,
+          '',
+          'zombies: W deambular · I investigar · C perseguir · L lunge · G forcejeo · K derribado · S aturdido',
+        ].join('\n'),
+      );
   }
 }

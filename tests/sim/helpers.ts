@@ -20,9 +20,22 @@ export function asciiMap(rows: string[]): GameMap {
       }
     });
   });
+  const doors: { x: number; y: number }[] = [];
+  rows.forEach((row, y) => [...row].forEach((c, x) => c === 'd' && doors.push({ x, y })));
   return {
     grid,
-    houses: interior.length ? [{ id: 0, rect: { x: 0, y: 0, w, h }, doors: [], interior }] : [],
+    houses: interior.length
+      ? [
+          {
+            id: 0,
+            name: 'casa de prueba',
+            lootSpots: [],
+            rect: { x: 0, y: 0, w, h },
+            doors,
+            interior,
+          },
+        ]
+      : [],
   };
 }
 

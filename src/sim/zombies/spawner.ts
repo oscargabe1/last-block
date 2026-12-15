@@ -1,4 +1,5 @@
 import spawnData from '../../data/spawn.json';
+import weaponsData from '../../data/weapons.json';
 import { dist, type Vec } from '../math';
 import type { Density, World } from '../World';
 import { investigate } from './zombieAi';
@@ -20,7 +21,12 @@ function farFromSurvivor(world: World, t: Vec): boolean {
 }
 
 function spawnZombie(world: World, pos: Vec, wave: number | null): Zombie {
-  const z = new Zombie(world.nextZombieId++, pos, world.rng.range(-Math.PI, Math.PI));
+  const z = new Zombie(
+    world.nextZombieId++,
+    pos,
+    world.rng.range(-Math.PI, Math.PI),
+    world.rng.int(weaponsData.zombieHealthMin, weaponsData.zombieHealthMax),
+  );
   world.zombies.push(z);
   world.events.emit('zombieSpawned', { id: z.id, pos: { ...pos }, wave });
   return z;
@@ -88,10 +94,15 @@ export function updateWaves(world: World, dt: number): void {
     }
   }
   const spawned = pickDistinct(world, edge, count);
+  // Las oleadas caminan hacia el último edificio donde el personaje estuvo quieto.
+  const refuge = world.houses.find((h) => h.id === world.refuge.lastRefuge);
   for (const t of spawned) {
     const z = spawnZombie(world, t, sp.wave);
-    // M1: la oleada entra hacia la cuadra. En M2 irá al último refugio del personaje.
-    investigate(world, z, world.rng.pick(inner));
+    investigate(world, z, refuge ? world.rng.pick(refuge.interior) : world.rng.pick(inner));
   }
-  world.events.emit('waveSpawned', { wave: sp.wave, count: spawned.length });
+  world.events.emit('waveSpawned', {
+    wave: sp.wave,
+    count: spawned.length,
+    targetHouse: refuge?.id ?? null,
+  });
 }

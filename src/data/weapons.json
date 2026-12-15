@@ -1,0 +1,129 @@
+{
+  "comment": "Daño en puntos de vida de zombie (vida 10–12): disparo al cuerpo 5 → 2–3 tiros; cuerpo a cuerpo con arma 6 → 2 golpes; sin arma 3 → 4 golpes.",
+  "zombieHealthMin": 10,
+  "zombieHealthMax": 12,
+  "bodyStunSeconds": 0.8,
+  "meleeStunSeconds": 0.8,
+  "hitChanceBase": 0.35,
+  "hitChancePerAim": 0.06,
+  "headshotChancePerAim": 0.03,
+  "rangeFalloffStart": 0.5,
+  "rangeFalloffMin": 0.5,
+  "unarmed": {
+    "id": "unarmed",
+    "name": "puños",
+    "kind": "melee",
+    "damage": 3,
+    "intervalSeconds": 0.6,
+    "range": 1.4,
+    "noise": 3
+  },
+  "weapons": [
+    {
+      "id": "pistol",
+      "name": "pistola",
+      "kind": "firearm",
+      "damage": 5,
+      "magazine": 12,
+      "reserve": 24,
+      "reloadSeconds": 1.5,
+      "intervalSeconds": 0.5,
+      "range": 8,
+      "noise": 10
+    },
+    {
+      "id": "silencedPistols",
+      "name": "pistolas con silenciador",
+      "kind": "firearm",
+      "damage": 5,
+      "magazine": 16,
+      "reserve": 32,
+      "reloadSeconds": 1.8,
+      "intervalSeconds": 0.4,
+      "range": 7,
+      "noise": 4
+    },
+    {
+      "id": "compactPistol",
+      "name": "pistola compacta",
+      "kind": "firearm",
+      "damage": 5,
+      "magazine": 8,
+      "reserve": 16,
+      "reloadSeconds": 1.2,
+      "intervalSeconds": 0.45,
+      "range": 7,
+      "noise": 10
+    },
+    {
+      "id": "assaultRifle",
+      "name": "rifle de asalto",
+      "kind": "firearm",
+      "damage": 5,
+      "magazine": 30,
+      "reserve": 60,
+      "reloadSeconds": 2.2,
+      "intervalSeconds": 0.2,
+      "range": 10,
+      "noise": 14
+    },
+    {
+      "id": "shotgun",
+      "name": "escopeta",
+      "kind": "firearm",
+      "damage": 10,
+      "magazine": 6,
+      "reserve": 12,
+      "reloadSeconds": 2.5,
+      "intervalSeconds": 0.9,
+      "range": 4,
+      "noise": 14
+    },
+    {
+      "id": "baton",
+      "name": "macana",
+      "kind": "melee",
+      "damage": 6,
+      "intervalSeconds": 0.6,
+      "range": 1.5,
+      "noise": 3
+    },
+    {
+      "id": "knife",
+      "name": "cuchillo",
+      "kind": "melee",
+      "damage": 6,
+      "intervalSeconds": 0.5,
+      "range": 1.4,
+      "noise": 3
+    },
+    {
+      "id": "bat",
+      "name": "bate",
+      "kind": "melee",
+      "damage": 6,
+      "intervalSeconds": 0.7,
+      "range": 1.6,
+      "noise": 3
+    },
+    {
+      "id": "axe",
+      "name": "hacha",
+      "kind": "melee",
+      "damage": 6,
+      "intervalSeconds": 0.7,
+      "range": 1.5,
+      "noise": 3
+    },
+    {
+      "id": "icePick",
+      "name": "piolet",
+      "kind": "melee",
+      "damage": 6,
+      "intervalSeconds": 0.6,
+      "range": 1.5,
+      "noise": 3
+    }
+  ],
+  "secondaryOptions": ["knife", "bat", "axe", "shotgun"]
+}

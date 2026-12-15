@@ -8,8 +8,16 @@ export interface RectDef {
   h: number;
 }
 
+export interface LootSpotDef {
+  x: number;
+  y: number;
+  kind: string;
+}
+
 export interface HouseDef extends RectDef {
   id: number;
+  name: string;
+  loot: LootSpotDef[];
   doors: Vec[];
   innerWalls: RectDef[];
 }
@@ -24,6 +32,8 @@ export interface TestMapDef {
 
 export interface House {
   id: number;
+  name: string;
+  lootSpots: LootSpotDef[];
   rect: RectDef;
   doors: Vec[];
   /** Tiles de piso interior caminables. */
@@ -75,6 +85,8 @@ export function buildTestMap(def: TestMapDef): GameMap {
     }
     return {
       id: h.id,
+      name: h.name,
+      lootSpots: h.loot.map((l) => ({ ...l })),
       rect: { x: h.x, y: h.y, w: h.w, h: h.h },
       doors: h.doors.map((d) => ({ ...d })),
       interior,

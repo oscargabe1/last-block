@@ -8,7 +8,10 @@ import { Zombie } from '../../src/sim/zombies/Zombie';
 import { asciiMap, openMap } from './helpers';
 
 function setup(map = openMap(30, 30), start = { x: 15, y: 15 }) {
-  const world = new World({ seed: 3, map, survivorStart: start, noSpawns: true });
+  const world = new World(
+    { seed: 3, characterId: 'brooks' },
+    { map, survivorStart: start, noSpawns: true },
+  );
   const add = (x: number, y: number, facing: number) => {
     const z = new Zombie(world.nextZombieId++, { x, y }, facing);
     world.zombies.push(z);

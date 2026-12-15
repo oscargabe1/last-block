@@ -1,5 +1,6 @@
+import pressureData from '../../data/pressure.json';
 import zombieData from '../../data/zombies.json';
-import { findPath } from '../grid/astar';
+import { findPath, type PathOptions } from '../grid/astar';
 import { hasClearWalk } from '../grid/los';
 import { dist, tileOf, type Vec } from '../math';
 import { followPath, stepToward, tryMove } from '../movement';
@@ -15,13 +16,25 @@ export function zombieSpeed(world: World): number {
   return world.survivor.derived.walkSpeed * Z.speedFactor;
 }
 
+/**
+ * A* para zombies: las barricadas cuentan como transitables con costo extra; al llegar
+ * a una se detienen frente a ella y la golpean (ver rules/barricade.ts).
+ */
+export function zombiePath(world: World, from: Vec, to: Vec, opts: PathOptions = {}): Vec[] | null {
+  const grid = world.grid;
+  return findPath(grid, from, to, {
+    ...opts,
+    extraCost: (x, y) => (grid.isBarricaded(x, y) ? pressureData.barricadePathCost : 0),
+  });
+}
+
 /** Pasa a investigar un punto (ruido, gemido o última posición conocida). */
 export function investigate(world: World, z: Zombie, target: Vec): void {
   if (z.state === 'investigate' && z.target && dist(z.target, target) < 1) return;
   z.state = 'investigate';
   z.target = { x: target.x, y: target.y };
   z.timer = 0;
-  z.path = findPath(world.grid, tileOf(z.pos), nearestWalkable(world, tileOf(target))) ?? [];
+  z.path = zombiePath(world, tileOf(z.pos), nearestWalkable(world, tileOf(target))) ?? [];
 }
 
 function nearestWalkable(world: World, t: Vec): Vec {
@@ -50,11 +63,23 @@ export function updateZombie(world: World, z: Zombie, dt: number): void {
         z.timer = 0;
       }
       return;
+    case 'stunned':
+      z.timer -= dt;
+      if (z.timer <= 0) {
+        // Tras recibir un golpe o un disparo sabe dónde está el personaje.
+        z.timer = 0;
+        z.state = 'chase';
+        z.target = { ...world.survivor.pos };
+        z.unseenTimer = 0;
+        z.path = [];
+      }
+      return;
   }
 
   const s = world.survivor;
   const sees = zombieCanSeeSurvivor(world, z);
   if (sees) {
+    z.hasSeenSurvivor = true;
     z.target = { ...s.pos };
     z.unseenTimer = 0;
     if (z.state !== 'chase' && z.state !== 'lunge') startChase(world, z);
@@ -116,22 +141,28 @@ function updateChase(world: World, z: Zombie, dt: number, sees: boolean): void {
 
   const target = z.target ?? s.pos;
   const speed = zombieSpeed(world);
-  if (hasClearWalk(world.grid, z.pos, target)) {
+  const canEnter = world.grid.zombieCanEnter;
+  if (hasClearWalk(world.grid, z.pos, target, canEnter)) {
     z.path = [];
-    stepToward(z, world.grid, target, speed * dt);
+    stepToward(z, canEnter, target, speed * dt);
     return;
   }
   z.repathTimer -= dt;
   if (z.path.length === 0 || z.repathTimer <= 0) {
     z.repathTimer = Z.chaseRepathSeconds;
-    z.path = findPath(world.grid, tileOf(z.pos), nearestWalkable(world, tileOf(target))) ?? [];
+    z.path = zombiePath(world, tileOf(z.pos), nearestWalkable(world, tileOf(target))) ?? [];
   }
-  followPath(z, speed, dt);
+  followPath(z, speed, dt, canEnter);
 }
 
 function updateLunge(world: World, z: Zombie, dt: number): void {
   const step = Math.min(z.lungeRemaining, Z.lungeSpeed * dt);
-  const moved = tryMove(z, world.grid, Math.cos(z.lungeDir) * step, Math.sin(z.lungeDir) * step);
+  const moved = tryMove(
+    z,
+    world.grid.zombieCanEnter,
+    Math.cos(z.lungeDir) * step,
+    Math.sin(z.lungeDir) * step,
+  );
   z.lungeRemaining -= step;
   if (z.lungeRemaining <= 1e-6 || moved === 0) {
     z.state = 'chase';
@@ -141,7 +172,8 @@ function updateLunge(world: World, z: Zombie, dt: number): void {
 
 function updateInvestigate(world: World, z: Zombie, dt: number): void {
   if (z.path.length > 0) {
-    followPath(z, zombieSpeed(world), dt);
+    // Frente a una barricada se queda golpeándola: la ruta no se vacía hasta romperla.
+    followPath(z, zombieSpeed(world), dt, world.grid.zombieCanEnter);
     return;
   }
   z.timer += dt;
@@ -154,7 +186,8 @@ function updateInvestigate(world: World, z: Zombie, dt: number): void {
 
 function updateWander(world: World, z: Zombie, dt: number): void {
   if (z.path.length > 0) {
-    followPath(z, zombieSpeed(world) * Z.wanderSpeedFactor, dt);
+    followPath(z, zombieSpeed(world) * Z.wanderSpeedFactor, dt, world.grid.zombieCanEnter);
+    if (world.grid.isBarricaded(z.path[0]?.x ?? -1, z.path[0]?.y ?? -1)) z.path = [];
     if (z.path.length === 0)
       z.timer = world.rng.range(Z.wanderIdleMinSeconds, Z.wanderIdleMaxSeconds);
     return;
@@ -169,8 +202,11 @@ function updateWander(world: World, z: Zombie, dt: number): void {
       x: from.x + world.rng.int(-Z.wanderRadius, Z.wanderRadius),
       y: from.y + world.rng.int(-Z.wanderRadius, Z.wanderRadius),
     };
-    if (!world.grid.isWalkable(t.x, t.y)) continue;
-    const path = findPath(world.grid, from, t, { maxExpanded: WANDER_MAX_EXPANDED });
+    if (!world.grid.zombieCanEnter(t.x, t.y)) continue;
+    const path = findPath(world.grid, from, t, {
+      maxExpanded: WANDER_MAX_EXPANDED,
+      walkable: world.grid.zombieCanEnter,
+    });
     if (path && path.length > 0) {
       z.path = path;
       return;
@@ -197,8 +233,8 @@ export function separateZombies(world: World): void {
       const push = (minD - d) / 2;
       const ux = d > 1e-6 ? dx / d : 1;
       const uy = d > 1e-6 ? dy / d : 0;
-      tryMove(a, world.grid, -ux * push, -uy * push);
-      tryMove(b, world.grid, ux * push, uy * push);
+      tryMove(a, world.grid.zombieCanEnter, -ux * push, -uy * push);
+      tryMove(b, world.grid.zombieCanEnter, ux * push, uy * push);
     }
   }
 }

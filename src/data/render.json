@@ -22,7 +22,12 @@
     "zombieHighlight": "#9cc47f",
     "grappleRing": "#e0563b",
     "woundTint": "#f29b8b",
-    "deadTint": "#555555"
+    "deadTint": "#555555",
+    "loot": "#c9a24a",
+    "lootLooted": "#4a4438",
+    "barricade": "#7a5230",
+    "thrown": "#ffd35a",
+    "intentBubble": "#0b0d10"
   },
   "debug": {
     "stateColors": {
@@ -32,10 +37,27 @@
       "lunge": "#d14fd1",
       "grapple": "#ff9a3c",
       "knockdown": "#5b8def",
-      "dead": "#333333"
+      "dead": "#333333",
+      "stunned": "#7fd6e8"
     },
     "noiseFadeSeconds": 0.6,
     "eventLogLines": 10
   },
-  "maxStepsPerFrame": 5
+  "maxStepsPerFrame": 5,
+  "resultsDelayMs": 2500,
+  "hud": {
+    "logLines": 8
+  },
+  "intentIcons": {
+    "explore": "👁",
+    "loot": "✋",
+    "shoot": "✚",
+    "melee": "✚",
+    "flee": "➜",
+    "hide": "…",
+    "barricade": "🔒",
+    "reload": "⟳",
+    "rest": "z",
+    "goToSignal": "⚑"
+  }
 }

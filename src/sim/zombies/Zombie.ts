@@ -1,7 +1,7 @@
 import type { Vec } from '../math';
 
 export type ZombieState =
-  'wander' | 'investigate' | 'chase' | 'lunge' | 'grapple' | 'knockdown' | 'dead';
+  'wander' | 'investigate' | 'chase' | 'lunge' | 'grapple' | 'knockdown' | 'stunned' | 'dead';
 
 export class Zombie {
   readonly id: number;
@@ -21,9 +21,16 @@ export class Zombie {
   lungeCooldown = 0;
   lungeRemaining = 0;
   lungeDir = 0;
+  /** Puntos de vida (balance en weapons.json). */
+  health: number;
+  /** Alguna vez vio al personaje (habilidad Headshot de Moreau). */
+  hasSeenSurvivor = false;
+  /** Ya recibió un disparo. */
+  wasShot = false;
 
-  constructor(id: number, pos: Vec, facing: number) {
+  constructor(id: number, pos: Vec, facing: number, health = 11) {
     this.id = id;
+    this.health = health;
     this.pos = { ...pos };
     this.prev = { ...pos };
     this.facing = facing;
@@ -31,6 +38,11 @@ export class Zombie {
 
   /** Puede moverse, percibir y agarrar. */
   get active(): boolean {
-    return this.state !== 'dead' && this.state !== 'knockdown' && this.state !== 'grapple';
+    return (
+      this.state !== 'dead' &&
+      this.state !== 'knockdown' &&
+      this.state !== 'stunned' &&
+      this.state !== 'grapple'
+    );
   }
 }

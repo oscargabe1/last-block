@@ -1,17 +1,22 @@
 import simConfig from '../data/sim.json';
-import spawnData from '../data/spawn.json';
 import testMapDef from '../data/testMap.json';
+import { defaultMatchConfig, type Density, type MatchConfig } from './config';
 import { EventBus, type MatchResult, type Noise } from './events';
 import type { Grid } from './grid/Grid';
 import { buildTestMap, type GameMap, type House } from './grid/testMap';
+import type { Vec } from './math';
 import { Rng } from './rng';
-import { updateGrapple, checkContacts } from './rules/grapple';
+import { updateBarricades } from './rules/barricade';
+import { checkContacts, updateGrapple } from './rules/grapple';
+import { updateThrown, type ThrownItem } from './rules/items';
+import { createLootPoints, type LootPoint } from './rules/loot';
 import { deliverNoises } from './rules/noise';
+import { createRefugeState, updateRefuge, type RefugeState } from './rules/refuge';
+import { attachScoring, createScoreState, updateStreak, type ScoreState } from './rules/score';
 import { updateTimer } from './rules/timer';
-import { decideSimple } from './survivor/simpleAi';
-import { DEFAULT_CHARACTER, type CharacterDef } from './survivor/stats';
+import { decide, tickAction } from './survivor/ai/UtilityAi';
 import { Survivor } from './survivor/Survivor';
-import { updateSurvivor } from './survivor/survivorUpdate';
+import { postUpdateSurvivor, preUpdateSurvivor } from './survivor/survivorUpdate';
 import { initialSpawn, updateWaves, type SpawnerState } from './zombies/spawner';
 import type { Zombie } from './zombies/Zombie';
 import { separateZombies, updateZombie } from './zombies/zombieAi';
@@ -20,16 +25,13 @@ import { separateZombies, updateZombie } from './zombies/zombieAi';
 export const TICK_DT = 1 / simConfig.tickRate;
 export const MATCH_DURATION = simConfig.matchDurationSeconds;
 
-export type Density = keyof typeof spawnData.densities;
+export type { Density };
 
-export interface WorldConfig {
-  seed: number;
-  density?: Density;
-  character?: CharacterDef;
+export interface WorldOptions {
   /** Mapa a usar (por defecto el de prueba). Útil en tests. */
   map?: GameMap;
   /** Posición inicial fija (tests). Si se omite, se elige con el RNG. */
-  survivorStart?: { x: number; y: number };
+  survivorStart?: Vec;
   /** Desactiva el spawn inicial y las oleadas (tests). */
   noSpawns?: boolean;
 }
@@ -40,34 +42,54 @@ export interface Outcome {
 }
 
 export class World {
-  readonly seed: number;
-  readonly density: Density;
+  readonly config: MatchConfig;
   readonly rng: Rng;
   readonly grid: Grid;
   readonly houses: House[];
   readonly events = new EventBus();
   readonly survivor: Survivor;
   zombies: Zombie[] = [];
+  loot: LootPoint[] = [];
+  thrown: ThrownItem[] = [];
+  furnitureUsed = new Map<number, number>();
+  /** Señal del jugador (milagro de M4). */
+  signal: Vec | null = null;
   tick = 0;
   outcome: Outcome | null = null;
   /** Ruidos emitidos que los zombies procesan en el siguiente reparto. */
   noiseQueue: Noise[] = [];
   spawner: SpawnerState = { waveTimer: 0, wave: 0 };
+  readonly score: ScoreState = createScoreState();
+  readonly refuge: RefugeState;
   nextZombieId = 1;
   readonly noSpawns: boolean;
 
-  constructor(config: WorldConfig) {
-    this.seed = config.seed;
-    this.density = config.density ?? (spawnData.defaultDensity as Density);
-    this.rng = new Rng(config.seed);
-    const map = config.map ?? buildTestMap(testMapDef);
+  constructor(config: Partial<MatchConfig> & { seed: number }, options: WorldOptions = {}) {
+    this.config = { ...defaultMatchConfig(config.seed), ...config };
+    this.rng = new Rng(this.config.seed);
+    const map = options.map ?? buildTestMap(testMapDef);
     this.grid = map.grid;
     this.houses = map.houses;
-    this.noSpawns = config.noSpawns ?? false;
+    this.noSpawns = options.noSpawns ?? false;
 
-    const start = config.survivorStart ?? this.pickSurvivorStart();
-    this.survivor = new Survivor(config.character ?? DEFAULT_CHARACTER, start);
+    const start = options.survivorStart ?? this.pickSurvivorStart();
+    this.survivor = new Survivor(this.config, start);
+    this.refuge = createRefugeState(start);
+    this.loot = createLootPoints(this);
+    attachScoring(this);
     if (!this.noSpawns) initialSpawn(this);
+  }
+
+  get seed(): number {
+    return this.config.seed;
+  }
+
+  get density(): Density {
+    return this.config.density;
+  }
+
+  get scarceAmmo(): boolean {
+    return this.config.scarceAmmo;
   }
 
   get time(): number {
@@ -84,6 +106,10 @@ export class World {
 
   zombieById(id: number): Zombie | undefined {
     return this.zombies.find((z) => z.id === id);
+  }
+
+  houseName(id: number): string {
+    return this.houses.find((h) => h.id === id)?.name ?? `casa ${id + 1}`;
   }
 
   emitNoise(noise: Noise): void {
@@ -107,24 +133,30 @@ export class World {
     s.prev = { ...s.pos };
     for (const z of this.zombies) z.prev = { ...z.pos };
 
-    // 1. Personaje: decide cada 0.25 s y ejecuta cada tick.
+    // 1. Personaje: decide cada 0.25 s y ejecuta su acción cada tick.
+    preUpdateSurvivor(this, dt);
     s.decisionTimer -= dt;
-    if (s.decisionTimer <= 0 && s.mode !== 'grappled' && s.alive) {
-      s.decisionTimer += simConfig.decisionIntervalSeconds;
-      decideSimple(this);
+    if (s.decisionTimer <= 0) {
+      s.decisionTimer = simConfig.decisionIntervalSeconds;
+      decide(this);
     }
-    updateSurvivor(this, dt);
+    tickAction(this, dt);
+    postUpdateSurvivor(this, dt);
     updateGrapple(this, dt);
+    updateThrown(this, dt);
 
     // 2. Zombies: oyen, perciben, se mueven.
     deliverNoises(this);
     for (const z of this.zombies) updateZombie(this, z, dt);
     separateZombies(this);
+    updateBarricades(this, dt);
 
     // 3. Reglas.
     checkContacts(this);
     this.zombies = this.zombies.filter((z) => z.state !== 'dead');
+    updateRefuge(this, dt);
     if (!this.noSpawns) updateWaves(this, dt);
+    updateStreak(this, dt);
     updateTimer(this);
   }
 
@@ -134,8 +166,8 @@ export class World {
     return this.outcome;
   }
 
-  private pickSurvivorStart(): { x: number; y: number } {
-    const candidates: { x: number; y: number }[] = [];
+  private pickSurvivorStart(): Vec {
+    const candidates: Vec[] = [];
     for (let y = 0; y < this.grid.height; y++) {
       for (let x = 0; x < this.grid.width; x++) {
         if (this.grid.get(x, y) === 'sidewalk') candidates.push({ x, y });

@@ -3,6 +3,9 @@ import { DebugScene } from './debug/DebugScene';
 import { BootScene } from './scenes/BootScene';
 import { GameScene } from './scenes/GameScene';
 import { HudScene } from './scenes/HudScene';
+import { ResultsScene } from './scenes/ResultsScene';
+import { SelectScene } from './scenes/SelectScene';
+import './ui/styles.css';
 
 new Phaser.Game({
   type: Phaser.AUTO,
@@ -14,5 +17,5 @@ new Phaser.Game({
     width: window.innerWidth,
     height: window.innerHeight,
   },
-  scene: [BootScene, GameScene, HudScene, DebugScene],
+  scene: [BootScene, SelectScene, GameScene, HudScene, DebugScene, ResultsScene],
 });

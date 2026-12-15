@@ -1,0 +1,20 @@
+{
+  "items": [
+    { "id": "medkit", "name": "botiquín", "text": "Acorta el forcejeo una vez" },
+    { "id": "firecracker", "name": "petardo", "text": "Distracción: ruido lejos de su ruta" },
+    { "id": "flare", "name": "bengala", "text": "Ilumina y atrae durante 15 s" },
+    { "id": "tape", "name": "cinta", "text": "Barricar una puerta" },
+    { "id": "extraAmmo", "name": "munición extra", "text": "+2 cargadores para el arma principal" }
+  ],
+  "medkitGrappleMultiplier": 0.5,
+  "extraAmmoMagazines": 2,
+  "throwables": {
+    "minChasers": 2,
+    "chaserRadius": 10,
+    "throwMinDistance": 6,
+    "throwMaxDistance": 8,
+    "cooldownSeconds": 8,
+    "firecracker": { "noiseRadius": 10, "pulses": 1, "pulseIntervalSeconds": 0 },
+    "flare": { "noiseRadius": 10, "pulses": 5, "pulseIntervalSeconds": 3 }
+  }
+}

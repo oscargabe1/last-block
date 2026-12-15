@@ -1,20 +1,5 @@
 import survivorData from '../../data/survivor.json';
-
-export interface Stats {
-  aim: number;
-  strength: number;
-  speed: number;
-  stealth: number;
-  perception: number;
-  stamina: number;
-}
-
-export interface CharacterDef {
-  id: string;
-  name: string;
-  stats: Stats;
-  hasMeleeWeapon: boolean;
-}
+import type { Stats, TraitEffects } from '../config';
 
 export interface DerivedStats {
   walkSpeed: number;
@@ -27,20 +12,24 @@ export interface DerivedStats {
 
 const D = survivorData;
 
-/** Traduce los stats 1–10 a valores físicos (tiles/s, segundos, radios). */
-export function deriveStats(s: Stats): DerivedStats {
+/** Traduce los stats 1–10 (y los rasgos) a valores físicos: tiles/s, segundos, radios. */
+export function deriveStats(s: Stats, traits: Required<TraitEffects>): DerivedStats {
   const walkSpeed = D.movement.walkBase + D.movement.walkPerSpeedPoint * s.speed;
+  const sprint = D.stamina.sprintBaseSeconds + D.stamina.sprintPerStaminaPoint * s.stamina;
   return {
     walkSpeed,
     runSpeed: walkSpeed * D.movement.runMultiplier,
-    sprintSeconds: D.stamina.sprintBaseSeconds + D.stamina.sprintPerStaminaPoint * s.stamina,
+    sprintSeconds: sprint * traits.sprintMultiplier,
     recoverSeconds: Math.max(
       1,
       D.stamina.recoverBaseSeconds + D.stamina.recoverPerStaminaPoint * s.stamina,
     ),
-    visionRadius: D.perception.visionBase + D.perception.visionPerPerceptionPoint * s.perception,
-    walkNoiseRadius: (D.noise.walkMaxRadius * (10 - s.stealth)) / 9,
+    visionRadius: Math.max(
+      1,
+      D.perception.visionBase +
+        D.perception.visionPerPerceptionPoint * s.perception +
+        traits.visionBonus,
+    ),
+    walkNoiseRadius: traits.silentWalk ? 0 : (D.noise.walkMaxRadius * (10 - s.stealth)) / 9,
   };
 }
-
-export const DEFAULT_CHARACTER: CharacterDef = D.character;

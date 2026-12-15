@@ -1,8 +1,11 @@
+import charactersData from '../../data/characters.json';
 import grappleData from '../../data/grapple.json';
+import itemsData from '../../data/items.json';
 import { dist } from '../math';
 import { tryMove } from '../movement';
 import type { World } from '../World';
 import type { Zombie } from '../zombies/Zombie';
+import { killZombie } from './combat';
 
 const G = grappleData;
 
@@ -46,7 +49,17 @@ export function checkContacts(world: World): void {
 
 export function startGrapple(world: World, z: Zombie): void {
   const s = world.survivor;
-  const duration = grappleDuration(s.character.stats.strength);
+  let multiplier =
+    s.character.ability === 'steelArms' ? charactersData.abilities.steelArms.grappleMultiplier : 1;
+  // El botiquín acorta el forcejeo una vez.
+  const medkit = s.inventory.medkit > 0;
+  if (medkit) {
+    s.inventory.medkit--;
+    s.stats.itemsUsed++;
+    multiplier *= itemsData.medkitGrappleMultiplier;
+    world.events.emit('itemUsed', { item: 'medkit' });
+  }
+  const duration = grappleDuration(s.character.stats.strength, multiplier);
   s.grapple = { zombieId: z.id, duration, remaining: duration, noiseTimer: G.noiseIntervalSeconds };
   s.mode = 'grappled';
   s.path = [];
@@ -54,7 +67,7 @@ export function startGrapple(world: World, z: Zombie): void {
   z.state = 'grapple';
   z.path = [];
   world.emitNoise({ pos: { ...s.pos }, radius: G.noiseRadius, kind: 'grapple', sourceId: null });
-  world.events.emit('grappleStarted', { zombieId: z.id, duration });
+  world.events.emit('grappleStarted', { zombieId: z.id, duration, medkit });
 }
 
 export function updateGrapple(world: World, dt: number): void {
@@ -81,12 +94,11 @@ export function releaseGrapple(world: World): void {
   if (!g) return;
   const z = world.zombieById(g.zombieId);
   const strength = s.character.stats.strength;
-  const finished = s.character.hasMeleeWeapon && strength >= G.finisherMinStrength;
+  const finished = s.hasMeleeWeapon && strength >= G.finisherMinStrength;
 
   if (z) {
     if (finished) {
-      z.state = 'dead';
-      world.events.emit('zombieKilled', { id: z.id, cause: 'finisher' });
+      killZombie(world, z, 'finisher', false, s.melee.id);
     } else {
       z.state = 'knockdown';
       z.timer = G.knockdownSeconds;
@@ -94,7 +106,7 @@ export function releaseGrapple(world: World): void {
       const d = dist(s.pos, z.pos);
       const ux = d > 1e-6 ? (z.pos.x - s.pos.x) / d : Math.cos(s.facing);
       const uy = d > 1e-6 ? (z.pos.y - s.pos.y) / d : Math.sin(s.facing);
-      tryMove(z, world.grid, ux * G.pushDistance, uy * G.pushDistance);
+      tryMove(z, world.grid.zombieCanEnter, ux * G.pushDistance, uy * G.pushDistance);
     }
   }
 
@@ -102,7 +114,7 @@ export function releaseGrapple(world: World): void {
   s.woundTimer = woundSeconds;
   s.grapple = null;
   s.grace = { zombieId: g.zombieId, remaining: G.graceSeconds };
-  s.mode = 'flee';
+  s.mode = 'active';
   s.decisionTimer = 0;
   world.events.emit('grappleEnded', { zombieId: g.zombieId, finished, woundSeconds });
 }

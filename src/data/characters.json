@@ -1,0 +1,57 @@
+{
+  "characters": [
+    {
+      "id": "kane",
+      "name": "Kane",
+      "fullName": "Sgt. Marcus Kane",
+      "role": "Tanque / fuego pesado",
+      "color": "#c8873a",
+      "stats": { "aim": 6, "strength": 9, "speed": 4, "stealth": 3, "perception": 5, "stamina": 8 },
+      "kit": ["assaultRifle"],
+      "ability": "steelArms",
+      "abilityName": "Brazos de acero",
+      "abilityText": "Se libera del forcejeo 40% más rápido."
+    },
+    {
+      "id": "brooks",
+      "name": "Brooks",
+      "fullName": "Oficial Darnell Brooks",
+      "role": "Equilibrado / controlador",
+      "color": "#3b7dd8",
+      "stats": { "aim": 6, "strength": 6, "speed": 6, "stealth": 5, "perception": 7, "stamina": 5 },
+      "kit": ["pistol", "baton"],
+      "ability": "policeRadio",
+      "abilityName": "Radio policial",
+      "abilityText": "Una vez por partida pide refuerzo: caja de munición o botiquín en la calle."
+    },
+    {
+      "id": "moreau",
+      "name": "Moreau",
+      "fullName": "Vincent Moreau",
+      "role": "Precisión / sigilo letal",
+      "color": "#8a8f9c",
+      "stats": { "aim": 9, "strength": 5, "speed": 5, "stealth": 7, "perception": 5, "stamina": 4 },
+      "kit": ["silencedPistols", "knife"],
+      "ability": "headshot",
+      "abilityName": "Headshot",
+      "abilityText": "El primer disparo a un zombie que no lo ha visto es baja segura."
+    },
+    {
+      "id": "cruz",
+      "name": "Cruz",
+      "fullName": "Agente Elena Cruz",
+      "role": "Movilidad / evasión",
+      "color": "#b84a6e",
+      "stats": { "aim": 5, "strength": 4, "speed": 8, "stealth": 7, "perception": 6, "stamina": 5 },
+      "kit": ["compactPistol", "icePick"],
+      "ability": "parkour",
+      "abilityName": "Parkour",
+      "abilityText": "Salta vallas y entra por ventanas (llega con el mapa real en M3)."
+    }
+  ],
+  "abilities": {
+    "steelArms": { "grappleMultiplier": 0.6 },
+    "policeRadio": { "ammoThresholdRounds": 6, "crateMinDistance": 4, "crateMaxDistance": 9 },
+    "headshot": {}
+  }
+}

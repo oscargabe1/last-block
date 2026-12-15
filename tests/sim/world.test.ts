@@ -42,12 +42,10 @@ describe('World', () => {
   });
 
   it('sin zombies, la partida termina en supervivencia a los 5:00', () => {
-    const world = new World({
-      seed: 1,
-      map: openMap(20, 20),
-      survivorStart: { x: 10, y: 10 },
-      noSpawns: true,
-    });
+    const world = new World(
+      { seed: 1 },
+      { map: openMap(20, 20), survivorStart: { x: 10, y: 10 }, noSpawns: true },
+    );
     const ended = vi.fn();
     world.events.on('matchEnded', ended);
     const outcome = world.runToEnd();

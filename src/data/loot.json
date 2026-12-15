@@ -1,0 +1,14 @@
+{
+  "searchSeconds": 3,
+  "table": [
+    { "item": "ammo", "weight": 45 },
+    { "item": "medkit", "weight": 15 },
+    { "item": "tape", "weight": 15 },
+    { "item": "firecracker", "weight": 13 },
+    { "item": "flare", "weight": 12 }
+  ],
+  "ammoRoundsMin": 6,
+  "ammoRoundsMax": 14,
+  "scarceAmmoMultiplier": 0.5,
+  "furniturePerHouse": 1
+}
