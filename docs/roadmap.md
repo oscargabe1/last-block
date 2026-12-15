@@ -90,9 +90,9 @@ Cada milestone incluye un prompt listo para pegar en Claude Code.
 
 ## M3 · Mapa real y arte
 
-- [ ] Paleta de 32 colores y hoja de estilo en `art-src/` (inspirada en `References/`, sin copiar assets).
-- [ ] `scripts/build-sprites.ts`: matrices de píxeles indexadas → sprite sheets PNG + JSON de animaciones.
-- [ ] Validación de estilo: primero un personaje (idle + caminar) y una casa; revisar antes de seguir.
+- [x] Paleta de 32 colores y hoja de estilo en `art-src/` (inspirada en `References/`, sin copiar assets).
+- [x] `scripts/build-sprites.ts`: matrices de píxeles indexadas → sprite sheets PNG + JSON de animaciones.
+- [ ] Validación de estilo: primero un personaje (idle + caminar) y una casa; revisar antes de seguir. _(Brooks + casa listos en `?preview=style`; falta tu visto bueno.)_
 - [ ] Tileset isométrico 64×32: calle, banqueta, pasto, pisos, muros, techos, puertas, ventanas, autos, muebles.
 - [ ] Mapa de la cuadra en Tiled (4 casas, tienda, callejón, autos) con las capas de la spec; carga en Phaser.
 - [ ] Variaciones por semilla (inicio, zombies, loot, puertas, ventanas rotas, autos).
@@ -102,6 +102,8 @@ Cada milestone incluye un prompt listo para pegar en Claude Code.
 - [ ] HUD final: timer, retrato, intención, aguante, munición, postura, puntaje.
 
 **Gate:** vertical slice jugable de principio a fin con arte propio.
+
+**Pendientes heredados de M2 (entran en M3):** Parkour de Cruz (vallas y ventanas), puertas reales (se abren al pasar, los zombies empujan 3 s) con barricadas sobre ellas, iconos de intención en pixel art (hoy son emojis), HUD final y balance de los presets con F3.
 
 **Prompt:**
 

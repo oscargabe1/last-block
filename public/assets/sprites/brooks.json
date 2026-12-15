@@ -1,0 +1,45 @@
+{
+  "key": "brooks",
+  "frameWidth": 16,
+  "frameHeight": 32,
+  "frames": [
+    "idle-down-0",
+    "idle-down-1",
+    "walk-down-0",
+    "walk-down-1",
+    "walk-down-2",
+    "walk-down-3",
+    "idle-up-0",
+    "idle-up-1",
+    "walk-up-0",
+    "walk-up-1",
+    "walk-up-2",
+    "walk-up-3"
+  ],
+  "anims": [
+    {
+      "key": "brooks-idle-down",
+      "start": 0,
+      "end": 1,
+      "fps": 2
+    },
+    {
+      "key": "brooks-walk-down",
+      "start": 2,
+      "end": 5,
+      "fps": 8
+    },
+    {
+      "key": "brooks-idle-up",
+      "start": 6,
+      "end": 7,
+      "fps": 2
+    },
+    {
+      "key": "brooks-walk-up",
+      "start": 8,
+      "end": 11,
+      "fps": 8
+    }
+  ]
+}

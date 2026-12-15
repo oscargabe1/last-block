@@ -1,0 +1,44 @@
+{
+  "key": "floor",
+  "frameWidth": 64,
+  "frameHeight": 32,
+  "frames": [
+    "street-0",
+    "sidewalk-0",
+    "grass-0",
+    "wood-0",
+    "roof-0"
+  ],
+  "anims": [
+    {
+      "key": "floor-street",
+      "start": 0,
+      "end": 0,
+      "fps": 1
+    },
+    {
+      "key": "floor-sidewalk",
+      "start": 1,
+      "end": 1,
+      "fps": 1
+    },
+    {
+      "key": "floor-grass",
+      "start": 2,
+      "end": 2,
+      "fps": 1
+    },
+    {
+      "key": "floor-wood",
+      "start": 3,
+      "end": 3,
+      "fps": 1
+    },
+    {
+      "key": "floor-roof",
+      "start": 4,
+      "end": 4,
+      "fps": 1
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "key": "wall",
+  "frameWidth": 64,
+  "frameHeight": 80,
+  "frames": [
+    "plain-0",
+    "windowL-0",
+    "windowR-0",
+    "doorClosedL-0",
+    "doorOpenL-0",
+    "doorClosedR-0",
+    "doorOpenR-0"
+  ],
+  "anims": [
+    {
+      "key": "wall-plain",
+      "start": 0,
+      "end": 0,
+      "fps": 1
+    },
+    {
+      "key": "wall-windowL",
+      "start": 1,
+      "end": 1,
+      "fps": 1
+    },
+    {
+      "key": "wall-windowR",
+      "start": 2,
+      "end": 2,
+      "fps": 1
+    },
+    {
+      "key": "wall-doorClosedL",
+      "start": 3,
+      "end": 3,
+      "fps": 1
+    },
+    {
+      "key": "wall-doorOpenL",
+      "start": 4,
+      "end": 4,
+      "fps": 1
+    },
+    {
+      "key": "wall-doorClosedR",
+      "start": 5,
+      "end": 5,
+      "fps": 1
+    },
+    {
+      "key": "wall-doorOpenR",
+      "start": 6,
+      "end": 6,
+      "fps": 1
+    }
+  ]
+}
