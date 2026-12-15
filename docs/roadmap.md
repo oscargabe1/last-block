@@ -1,0 +1,116 @@
+# Last Block — Roadmap
+
+Cinco milestones, de la base técnica al MVP. Hasta M3 todo usa placeholders: primero se valida que observar al personaje sea divertido, después se invierte en arte. No se avanza al siguiente milestone hasta cumplir su gate.
+
+Cada milestone incluye un prompt listo para pegar en Claude Code.
+
+---
+
+## M0 · Base técnica
+
+- [ ] Proyecto Vite + TypeScript (strict) + Phaser 4, con `npm run dev/build/test/lint`.
+- [ ] ESLint + Prettier + Vitest configurados; un test de ejemplo pasa.
+- [ ] Estructura de carpetas de `docs/spec.md` (sección "Arquitectura y estructura del proyecto"), con archivos vacíos o mínimos donde haga falta.
+- [ ] `.gitignore` y repo git inicializado.
+- [ ] Copiar `References/LastBlockBackgroundMusic.mp3` a `public/assets/audio/last-block-theme.mp3`.
+- [ ] Escena con un mapa isométrico de prueba de 48×48 tiles generado en código (rombos de calle, banqueta y 4 bloques de "casa" como cubos).
+- [ ] Cámara: WASD con aceleración suave y límites del mapa, zoom con la rueda en pasos enteros (1×, 2×, 3×), `pixelArt: true`.
+- [ ] Un sprite placeholder (cápsula) en un tile, con orden de profundidad correcto respecto a los cubos.
+- [ ] Funciones de conversión tile ↔ pantalla isométrica con tests.
+
+**Gate:** un mapa isométrico se ve y se recorre con la cámara, y `npm run test` pasa.
+
+**Prompt:**
+
+> Lee CLAUDE.md, docs/spec.md y docs/roadmap.md. Implementa el milestone M0 completo. Antes de escribir código, revisa node_modules/phaser/skills/ después de instalar Phaser para usar la API correcta de Phaser 4. Al terminar, marca las tareas de M0 en docs/roadmap.md y dime cómo verificar el gate.
+
+---
+
+## M1 · Simulación mínima
+
+- [ ] `src/sim/World.ts`: estado del mundo, tick de paso fijo a 20 Hz, RNG con semilla.
+- [ ] Grilla con colisión, A* (con costo extra cerca de zombies) y línea de visión (bloqueada por muros).
+- [ ] Personaje con una IA simple temporal: explora casas y huye si ve zombies cerca.
+- [ ] Zombies: deambular → investigar ruido → perseguir → forcejear, con los valores de percepción de la spec.
+- [ ] Sistema de ruido (eventos con radio) y contagio por gemido.
+- [ ] Forcejeo completo: duración según Fuerza, segundo contacto = muerte, empujón y derribo, herida (−40% velocidad), ventana de gracia.
+- [ ] Spawn inicial (calle/casas, nunca a menos de 8 tiles) y oleadas cada 30 s con límite de zombies vivos.
+- [ ] Timer de 5:00 y fin de partida (sobrevive / muere); música sincronizada que arranca con un botón "Comenzar".
+- [ ] Render de la simulación con placeholders (personaje = cápsula azul, zombie = cápsula verde) e interpolación entre ticks.
+- [ ] Overlay de debug F3: conos de visión, rutas, estado de cada zombie, radios de ruido.
+- [ ] Tests de forcejeo, A*, línea de visión y spawn.
+
+**Gate:** una partida completa de 5 minutos corre sola con placeholders y puede terminar en supervivencia o muerte.
+
+**Prompt:**
+
+> Lee CLAUDE.md y las secciones "Zombies", "IA del personaje" y "Mapa" de docs/spec.md. Implementa M1 de docs/roadmap.md. La IA del personaje en este milestone es temporal y simple (explorar/huir); la Utility AI completa es de M2. Escribe primero la simulación en src/sim/ con tests y después el render. Al terminar, marca las tareas y dime qué valores de balance conviene revisar.
+
+---
+
+## M2 · IA y customización
+
+- [ ] Utility AI: percibir → puntuar → ponderar → elegir con histéresis → ejecutar, cada 0.25 s.
+- [ ] Las 10 acciones del MVP con sus consideraciones, incluida la "inquietud".
+- [ ] Datos en `src/data/`: 4 personajes con stats y habilidad única, rasgos, armas, objetos, presets.
+- [ ] Directivas (4 sliders) y presets que se traducen en pesos de la IA.
+- [ ] Combate: disparo (acierto/headshot por Puntería), cuerpo a cuerpo, munición, recarga.
+- [ ] Puntaje, racha y presión contra el refugio (rastro tras 40 s, oleadas dirigidas, barricadas).
+- [ ] Pantalla de selección (personaje + rasgos + equipo + directivas + modificadores), usable en pantallas angostas.
+- [ ] Pantalla de resultados con desglose de puntos, semilla y botones reintentar / cambiar personaje.
+- [ ] Icono de intención sobre el personaje y log de eventos narrado.
+- [ ] Overlay F3 muestra el puntaje de cada acción en vivo.
+- [ ] Tests: misma semilla + misma configuración = mismo resultado; presets distintos producen acciones distintas.
+
+**Gate:** dos configuraciones distintas (por ejemplo Moreau "Fantasma" vs Kane "Exterminador") producen conductas visiblemente distintas con la misma semilla.
+
+**Prompt:**
+
+> Lee CLAUDE.md y las secciones "Personajes", "Customización", "IA del personaje" y "Puntaje y presión contra el refugio" de docs/spec.md. Implementa M2 de docs/roadmap.md. Todos los valores numéricos van en src/data/. Al terminar, corre una comparación con la misma semilla entre Moreau con preset Fantasma y Kane con preset Exterminador y resúmeme cómo se comportó cada uno.
+
+---
+
+## M3 · Mapa real y arte
+
+- [ ] Paleta de 32 colores y hoja de estilo en `art-src/` (inspirada en `References/`, sin copiar assets).
+- [ ] `scripts/build-sprites.ts`: matrices de píxeles indexadas → sprite sheets PNG + JSON de animaciones.
+- [ ] Validación de estilo: primero un personaje (idle + caminar) y una casa; revisar antes de seguir.
+- [ ] Tileset isométrico 64×32: calle, banqueta, pasto, pisos, muros, techos, puertas, ventanas, autos, muebles.
+- [ ] Mapa de la cuadra en Tiled (4 casas, tienda, callejón, autos) con las capas de la spec; carga en Phaser.
+- [ ] Variaciones por semilla (inicio, zombies, loot, puertas, ventanas rotas, autos).
+- [ ] Techos y paredes frontales que se desvanecen al entrar; puertas y ventanas funcionales.
+- [ ] Iluminación nocturna: capa oscura con luz de linterna, postes y fuego; zombies fuera de la luz como siluetas.
+- [ ] Sprites y animaciones de los 4 personajes y el zombie (4 direcciones + espejo).
+- [ ] HUD final: timer, retrato, intención, aguante, munición, postura, puntaje.
+
+**Gate:** vertical slice jugable de principio a fin con arte propio.
+
+**Prompt:**
+
+> Lee CLAUDE.md y las secciones "Dirección de arte" y "Mapa" de docs/spec.md, y mira las imágenes de References/. Empieza M3 de docs/roadmap.md solo con la paleta, el script de build-sprites y la validación de estilo (un personaje y una casa). Detente ahí y muéstrame el resultado antes de producir el resto.
+
+---
+
+## M4 · Intervenciones y pulido
+
+- [ ] Posturas (1–4) con cooldown de 10 s.
+- [ ] Milagros con Influencia (Señal, Alarma de auto, Suministros, Empujón, Niebla).
+- [ ] Modificadores de partida y su multiplicador de puntaje.
+- [ ] Efectos de sonido (disparos, gemidos, forcejeo, puertas) y fade de música al morir.
+- [ ] Indicador del personaje fuera de cuadro, pausa, velocidad 2×.
+- [ ] Controles táctiles: arrastrar cámara, pellizcar zoom, doble toque para centrar, botones de postura y milagro.
+- [ ] Balance con el overlay de debug.
+- [ ] Build de producción y publicación (itch.io o GitHub Pages, opcional).
+
+**Gate:** MVP terminado y jugable en escritorio y móvil.
+
+**Prompt:**
+
+> Lee CLAUDE.md y las secciones "Intervenciones durante la partida" y "Cámara, controles y HUD" de docs/spec.md. Implementa M4 de docs/roadmap.md, empezando por posturas y milagros. Deja el soporte táctil al final.
+
+---
+
+## Pendientes de diseño
+
+- [ ] Valores de balance (tiempos, radios, puntos): se ajustan en M2.
+- [ ] ¿Guardar un récord local de puntaje por personaje (localStorage)?
