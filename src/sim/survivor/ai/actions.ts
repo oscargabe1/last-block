@@ -1,5 +1,6 @@
 import aiData from '../../../data/ai.json';
 import lootData from '../../../data/loot.json';
+import mapData from '../../../data/map.json';
 import survivorData from '../../../data/survivor.json';
 import type { ActionId } from '../../events';
 import { findPath } from '../../grid/astar';
@@ -83,6 +84,29 @@ function move(world: World, dt: number, run: boolean): number {
   const moved = followPath(s, speed, dt, world.grid.survivorCanEnter);
   s.movedThisTick += moved;
   return moved;
+}
+
+/** Tile desde donde interactuar con algo: el mismo si es transitable, si no el vecino más cercano. */
+function approachTile(world: World, target: Vec): Vec | null {
+  const { grid } = world;
+  if (grid.survivorCanEnter(target.x, target.y)) return target;
+  const s = world.survivor;
+  let best: Vec | null = null;
+  for (const [dx, dy] of [
+    [0, 1],
+    [1, 0],
+    [0, -1],
+    [-1, 0],
+    [1, 1],
+    [-1, 1],
+    [1, -1],
+    [-1, -1],
+  ] as const) {
+    const t = { x: target.x + dx, y: target.y + dy };
+    if (!grid.survivorCanEnter(t.x, t.y)) continue;
+    if (!best || dist(t, s.pos) < dist(best, s.pos)) best = t;
+  }
+  return best;
 }
 
 function zombieById(world: World, id: number | null): Zombie | undefined {
@@ -197,7 +221,9 @@ const loot: ActionDef = {
     const { world } = ctx;
     const point = nearestKnownLoot(world);
     if (!point) return null;
-    const path = pathTo(world, point.pos, ctx.visible);
+    const spot = approachTile(world, point.pos);
+    if (!spot) return null;
+    const path = pathTo(world, spot, ctx.visible);
     if (!path) return null;
     world.survivor.path = path;
     return newExec('loot', {
@@ -214,9 +240,14 @@ const loot: ActionDef = {
       move(world, dt, false);
       if (s.path.length > 0) return 'running';
       exec.phase = 'work';
-      exec.timer = lootData.searchSeconds * s.traits.handsMultiplier;
+      exec.timer =
+        lootData.searchSeconds * s.traits.handsMultiplier +
+        (point.upstairs ? mapData.upstairsClimbSeconds : 0);
     }
     s.running = false;
+    faceTo(world, point.pos);
+    // Arriba en la casa de dos pisos no lo ven desde afuera.
+    if (point.upstairs) s.hidden = true;
     exec.timer -= dt;
     if (exec.timer > 0) return 'running';
     collectLoot(world, point);
@@ -338,6 +369,20 @@ function fleeThreats(ctx: AiContext): Zombie[] {
   );
 }
 
+/** Fracción de tiles transitables alrededor (0–1): bajo en rincones y callejones. */
+function openness(world: World, t: Vec): number {
+  const r = aiData.flee.opennessRadius;
+  let open = 0;
+  let total = 0;
+  for (let y = t.y - r; y <= t.y + r; y++) {
+    for (let x = t.x - r; x <= t.x + r; x++) {
+      total++;
+      if (world.grid.survivorCanEnter(x, y)) open++;
+    }
+  }
+  return open / total;
+}
+
 function planFlee(world: World, threats: readonly Zombie[], exec: ExecState): void {
   const s = world.survivor;
   const F = aiData.flee;
@@ -360,7 +405,13 @@ function planFlee(world: World, threats: readonly Zombie[], exec: ExecState): vo
     const tile = tileOf({ x: s.pos.x + Math.cos(a) * d, y: s.pos.y + Math.sin(a) * d });
     if (!world.grid.isWalkable(tile.x, tile.y)) continue;
     const clearance = threats.reduce((m, z) => Math.min(m, dist(tile, z.pos)), Infinity);
-    const score = clearance + F.directionWeight * Math.cos(a - away) * d;
+    // Evitar callejones sin salida (apertura) y preferir refugios con puerta (se cierra detrás).
+    const refuge = world.grid.isInterior(tile.x, tile.y) ? F.refugeBonus : 0;
+    const score =
+      clearance +
+      F.directionWeight * Math.cos(a - away) * d +
+      F.opennessWeight * openness(world, tile) +
+      refuge;
     if (!best || score > best.score) best = { tile, score };
   }
   if (!best) return;

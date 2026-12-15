@@ -1,0 +1,181 @@
+{
+  "key": "objects",
+  "frameWidth": 128,
+  "frameHeight": 112,
+  "frames": [
+    "carX-red-0",
+    "carX-blue-0",
+    "carX-gray-0",
+    "carY-red-0",
+    "carY-blue-0",
+    "carY-gray-0",
+    "wreckX-0",
+    "wreckY-0",
+    "burningX-0",
+    "burningX-1",
+    "burningX-2",
+    "burningY-0",
+    "burningY-1",
+    "burningY-2",
+    "dumpster-0",
+    "lamp-0",
+    "policeBarricade-0",
+    "fridge-0",
+    "cabinet-0",
+    "shelf-0",
+    "register-0",
+    "table-0",
+    "sofa-0",
+    "counter-0",
+    "stairs-0",
+    "fenceX-0",
+    "fenceY-0",
+    "fenceXY-0"
+  ],
+  "anims": [
+    {
+      "key": "objects-carX-red",
+      "start": 0,
+      "end": 0,
+      "fps": 1
+    },
+    {
+      "key": "objects-carX-blue",
+      "start": 1,
+      "end": 1,
+      "fps": 1
+    },
+    {
+      "key": "objects-carX-gray",
+      "start": 2,
+      "end": 2,
+      "fps": 1
+    },
+    {
+      "key": "objects-carY-red",
+      "start": 3,
+      "end": 3,
+      "fps": 1
+    },
+    {
+      "key": "objects-carY-blue",
+      "start": 4,
+      "end": 4,
+      "fps": 1
+    },
+    {
+      "key": "objects-carY-gray",
+      "start": 5,
+      "end": 5,
+      "fps": 1
+    },
+    {
+      "key": "objects-wreckX",
+      "start": 6,
+      "end": 6,
+      "fps": 1
+    },
+    {
+      "key": "objects-wreckY",
+      "start": 7,
+      "end": 7,
+      "fps": 1
+    },
+    {
+      "key": "objects-burningX",
+      "start": 8,
+      "end": 10,
+      "fps": 6
+    },
+    {
+      "key": "objects-burningY",
+      "start": 11,
+      "end": 13,
+      "fps": 6
+    },
+    {
+      "key": "objects-dumpster",
+      "start": 14,
+      "end": 14,
+      "fps": 1
+    },
+    {
+      "key": "objects-lamp",
+      "start": 15,
+      "end": 15,
+      "fps": 1
+    },
+    {
+      "key": "objects-policeBarricade",
+      "start": 16,
+      "end": 16,
+      "fps": 1
+    },
+    {
+      "key": "objects-fridge",
+      "start": 17,
+      "end": 17,
+      "fps": 1
+    },
+    {
+      "key": "objects-cabinet",
+      "start": 18,
+      "end": 18,
+      "fps": 1
+    },
+    {
+      "key": "objects-shelf",
+      "start": 19,
+      "end": 19,
+      "fps": 1
+    },
+    {
+      "key": "objects-register",
+      "start": 20,
+      "end": 20,
+      "fps": 1
+    },
+    {
+      "key": "objects-table",
+      "start": 21,
+      "end": 21,
+      "fps": 1
+    },
+    {
+      "key": "objects-sofa",
+      "start": 22,
+      "end": 22,
+      "fps": 1
+    },
+    {
+      "key": "objects-counter",
+      "start": 23,
+      "end": 23,
+      "fps": 1
+    },
+    {
+      "key": "objects-stairs",
+      "start": 24,
+      "end": 24,
+      "fps": 1
+    },
+    {
+      "key": "objects-fenceX",
+      "start": 25,
+      "end": 25,
+      "fps": 1
+    },
+    {
+      "key": "objects-fenceY",
+      "start": 26,
+      "end": 26,
+      "fps": 1
+    },
+    {
+      "key": "objects-fenceXY",
+      "start": 27,
+      "end": 27,
+      "fps": 1
+    }
+  ]
+}

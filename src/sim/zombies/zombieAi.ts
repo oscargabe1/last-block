@@ -1,3 +1,4 @@
+import mapData from '../../data/map.json';
 import pressureData from '../../data/pressure.json';
 import zombieData from '../../data/zombies.json';
 import { findPath, type PathOptions } from '../grid/astar';
@@ -24,7 +25,12 @@ export function zombiePath(world: World, from: Vec, to: Vec, opts: PathOptions =
   const grid = world.grid;
   return findPath(grid, from, to, {
     ...opts,
-    extraCost: (x, y) => (grid.isBarricaded(x, y) ? pressureData.barricadePathCost : 0),
+    walkable: grid.zombiePathable,
+    extraCost: (x, y) => {
+      if (grid.isBarricaded(x, y)) return pressureData.barricadePathCost;
+      if (!grid.isZombieBreakable(x, y)) return 0;
+      return grid.structureAt(x, y) === 'door' ? mapData.doorPathCost : mapData.windowPathCost;
+    },
   });
 }
 
@@ -187,7 +193,7 @@ function updateInvestigate(world: World, z: Zombie, dt: number): void {
 function updateWander(world: World, z: Zombie, dt: number): void {
   if (z.path.length > 0) {
     followPath(z, zombieSpeed(world) * Z.wanderSpeedFactor, dt, world.grid.zombieCanEnter);
-    if (world.grid.isBarricaded(z.path[0]?.x ?? -1, z.path[0]?.y ?? -1)) z.path = [];
+    if (world.grid.isZombieBreakable(z.path[0]?.x ?? -1, z.path[0]?.y ?? -1)) z.path = [];
     if (z.path.length === 0)
       z.timer = world.rng.range(Z.wanderIdleMinSeconds, Z.wanderIdleMaxSeconds);
     return;

@@ -10,6 +10,8 @@ export interface SheetMeta {
 }
 
 const BASE = 'assets/sprites/';
+/** Animaciones que se reproducen una vez y se quedan en el último frame. */
+const ONCE = ['-die-'];
 
 /** Carga sheets generadas por build-sprites (PNG + JSON). Llamar en preload. */
 export function preloadSheets(scene: Phaser.Scene, names: readonly string[]): void {
@@ -40,7 +42,7 @@ export function createSheetAnims(scene: Phaser.Scene, names: readonly string[]):
         key: a.key,
         frames: scene.anims.generateFrameNumbers(n, { start: a.start, end: a.end }),
         frameRate: a.fps,
-        repeat: -1,
+        repeat: ONCE.some((k) => a.key.includes(k)) ? 0 : -1,
       });
     }
   }

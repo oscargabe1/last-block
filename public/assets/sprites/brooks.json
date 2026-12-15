@@ -1,6 +1,6 @@
 {
   "key": "brooks",
-  "frameWidth": 16,
+  "frameWidth": 32,
   "frameHeight": 32,
   "frames": [
     "idle-down-0",
@@ -9,12 +9,38 @@
     "walk-down-1",
     "walk-down-2",
     "walk-down-3",
+    "run-down-0",
+    "run-down-1",
+    "run-down-2",
+    "run-down-3",
+    "shoot-down-0",
+    "shoot-down-1",
+    "melee-down-0",
+    "melee-down-1",
+    "grapple-down-0",
+    "grapple-down-1",
+    "die-down-0",
+    "die-down-1",
+    "die-down-2",
     "idle-up-0",
     "idle-up-1",
     "walk-up-0",
     "walk-up-1",
     "walk-up-2",
-    "walk-up-3"
+    "walk-up-3",
+    "run-up-0",
+    "run-up-1",
+    "run-up-2",
+    "run-up-3",
+    "shoot-up-0",
+    "shoot-up-1",
+    "melee-up-0",
+    "melee-up-1",
+    "grapple-up-0",
+    "grapple-up-1",
+    "die-up-0",
+    "die-up-1",
+    "die-up-2"
   ],
   "anims": [
     {
@@ -30,16 +56,76 @@
       "fps": 8
     },
     {
-      "key": "brooks-idle-up",
+      "key": "brooks-run-down",
       "start": 6,
-      "end": 7,
+      "end": 9,
+      "fps": 12
+    },
+    {
+      "key": "brooks-shoot-down",
+      "start": 10,
+      "end": 11,
+      "fps": 8
+    },
+    {
+      "key": "brooks-melee-down",
+      "start": 12,
+      "end": 13,
+      "fps": 8
+    },
+    {
+      "key": "brooks-grapple-down",
+      "start": 14,
+      "end": 15,
+      "fps": 8
+    },
+    {
+      "key": "brooks-die-down",
+      "start": 16,
+      "end": 18,
+      "fps": 6
+    },
+    {
+      "key": "brooks-idle-up",
+      "start": 19,
+      "end": 20,
       "fps": 2
     },
     {
       "key": "brooks-walk-up",
-      "start": 8,
-      "end": 11,
+      "start": 21,
+      "end": 24,
       "fps": 8
+    },
+    {
+      "key": "brooks-run-up",
+      "start": 25,
+      "end": 28,
+      "fps": 12
+    },
+    {
+      "key": "brooks-shoot-up",
+      "start": 29,
+      "end": 30,
+      "fps": 8
+    },
+    {
+      "key": "brooks-melee-up",
+      "start": 31,
+      "end": 32,
+      "fps": 8
+    },
+    {
+      "key": "brooks-grapple-up",
+      "start": 33,
+      "end": 34,
+      "fps": 8
+    },
+    {
+      "key": "brooks-die-up",
+      "start": 35,
+      "end": 37,
+      "fps": 6
     }
   ]
 }

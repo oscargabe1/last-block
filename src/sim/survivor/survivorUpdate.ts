@@ -9,6 +9,7 @@ export function preUpdateSurvivor(world: World, dt: number): void {
   const s = world.survivor;
   s.movedThisTick = 0;
   s.resting = false;
+  s.hidden = false;
   if (s.woundTimer > 0) s.woundTimer = Math.max(0, s.woundTimer - dt);
   const ai = s.ai;
   if (ai.throwCooldown > 0) ai.throwCooldown = Math.max(0, ai.throwCooldown - dt);

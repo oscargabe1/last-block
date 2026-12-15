@@ -8,7 +8,7 @@ import type { World } from '../sim/World';
 import { zombieVisionRange } from '../sim/zombies/perception';
 import { lerpPos } from '../render/EntityRenderer';
 import { tileToScreen, TILE_H, TILE_W } from '../render/iso';
-import { hex } from '../render/placeholders';
+import { hex } from '../render/colors';
 
 const DBG = renderConfig.debug;
 const STATE_LETTER: Record<string, string> = {

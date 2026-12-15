@@ -1,0 +1,72 @@
+{
+  "key": "icons",
+  "frameWidth": 12,
+  "frameHeight": 12,
+  "frames": [
+    "explore-0",
+    "loot-0",
+    "combat-0",
+    "flee-0",
+    "barricade-0",
+    "hide-0",
+    "reload-0",
+    "rest-0",
+    "signal-0"
+  ],
+  "anims": [
+    {
+      "key": "icons-explore",
+      "start": 0,
+      "end": 0,
+      "fps": 1
+    },
+    {
+      "key": "icons-loot",
+      "start": 1,
+      "end": 1,
+      "fps": 1
+    },
+    {
+      "key": "icons-combat",
+      "start": 2,
+      "end": 2,
+      "fps": 1
+    },
+    {
+      "key": "icons-flee",
+      "start": 3,
+      "end": 3,
+      "fps": 1
+    },
+    {
+      "key": "icons-barricade",
+      "start": 4,
+      "end": 4,
+      "fps": 1
+    },
+    {
+      "key": "icons-hide",
+      "start": 5,
+      "end": 5,
+      "fps": 1
+    },
+    {
+      "key": "icons-reload",
+      "start": 6,
+      "end": 6,
+      "fps": 1
+    },
+    {
+      "key": "icons-rest",
+      "start": 7,
+      "end": 7,
+      "fps": 1
+    },
+    {
+      "key": "icons-signal",
+      "start": 8,
+      "end": 8,
+      "fps": 1
+    }
+  ]
+}

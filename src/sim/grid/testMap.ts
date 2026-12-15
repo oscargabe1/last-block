@@ -12,6 +12,8 @@ export interface LootSpotDef {
   x: number;
   y: number;
   kind: string;
+  /** Escalera al piso de arriba (casa de dos pisos). */
+  upstairs?: boolean;
 }
 
 export interface HouseDef extends RectDef {
@@ -33,6 +35,8 @@ export interface TestMapDef {
 export interface House {
   id: number;
   name: string;
+  floors?: number;
+  material?: string;
   lootSpots: LootSpotDef[];
   rect: RectDef;
   doors: Vec[];
@@ -40,9 +44,27 @@ export interface House {
   interior: Vec[];
 }
 
+export interface LightSource {
+  pos: Vec;
+  radius: number;
+  kind: 'lamp' | 'fire';
+}
+
+export interface CarSlot {
+  tiles: Vec[];
+  axis: 'X' | 'Y';
+  center: Vec;
+}
+
 export interface GameMap {
   grid: Grid;
   houses: House[];
+  /** Postes y fuegos: iluminan (los zombies ven a 7 tiles a quien esté bajo la luz). */
+  lights?: LightSource[];
+  /** Lugares donde la semilla puede poner un auto. */
+  carSlots?: CarSlot[];
+  /** Inicios posibles del personaje. */
+  spawnPoints?: Vec[];
 }
 
 /**

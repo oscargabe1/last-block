@@ -5,3 +5,4 @@ References
 coverage
 package-lock.json
 *.md
+public/assets/maps/*.json

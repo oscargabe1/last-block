@@ -4,10 +4,13 @@
   "frameHeight": 32,
   "frames": [
     "street-0",
+    "alley-0",
     "sidewalk-0",
     "grass-0",
     "wood-0",
-    "roof-0"
+    "tile-0",
+    "roof-0",
+    "collision-0"
   ],
   "anims": [
     {
@@ -17,27 +20,45 @@
       "fps": 1
     },
     {
-      "key": "floor-sidewalk",
+      "key": "floor-alley",
       "start": 1,
       "end": 1,
       "fps": 1
     },
     {
-      "key": "floor-grass",
+      "key": "floor-sidewalk",
       "start": 2,
       "end": 2,
       "fps": 1
     },
     {
-      "key": "floor-wood",
+      "key": "floor-grass",
       "start": 3,
       "end": 3,
       "fps": 1
     },
     {
-      "key": "floor-roof",
+      "key": "floor-wood",
       "start": 4,
       "end": 4,
+      "fps": 1
+    },
+    {
+      "key": "floor-tile",
+      "start": 5,
+      "end": 5,
+      "fps": 1
+    },
+    {
+      "key": "floor-roof",
+      "start": 6,
+      "end": 6,
+      "fps": 1
+    },
+    {
+      "key": "floor-collision",
+      "start": 7,
+      "end": 7,
       "fps": 1
     }
   ]

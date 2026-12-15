@@ -5,10 +5,9 @@ import { GameScene } from './scenes/GameScene';
 import { HudScene } from './scenes/HudScene';
 import { ResultsScene } from './scenes/ResultsScene';
 import { SelectScene } from './scenes/SelectScene';
-import { StylePreviewScene } from './scenes/StylePreviewScene';
 import './ui/styles.css';
 
-new Phaser.Game({
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   pixelArt: true,
@@ -18,9 +17,8 @@ new Phaser.Game({
     width: window.innerWidth,
     height: window.innerHeight,
   },
-  // ?preview=style abre la validación de estilo de M3 en lugar del juego.
-  scene:
-    new URLSearchParams(window.location.search).get('preview') === 'style'
-      ? [StylePreviewScene]
-      : [BootScene, SelectScene, GameScene, HudScene, DebugScene, ResultsScene],
+  scene: [BootScene, SelectScene, GameScene, HudScene, DebugScene, ResultsScene],
 });
+
+// Solo en desarrollo: acceso desde la consola para depurar (window.__lastBlock.scene.getScene('Game')).
+if (import.meta.env.DEV) (window as unknown as { __lastBlock: Phaser.Game }).__lastBlock = game;

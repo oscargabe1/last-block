@@ -1,0 +1,95 @@
+{
+  "key": "zombie",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "frames": [
+    "idle-down-0",
+    "idle-down-1",
+    "walk-down-0",
+    "walk-down-1",
+    "walk-down-2",
+    "walk-down-3",
+    "lunge-down-0",
+    "lunge-down-1",
+    "grapple-down-0",
+    "grapple-down-1",
+    "die-down-0",
+    "die-down-1",
+    "die-down-2",
+    "idle-up-0",
+    "idle-up-1",
+    "walk-up-0",
+    "walk-up-1",
+    "walk-up-2",
+    "walk-up-3",
+    "lunge-up-0",
+    "lunge-up-1",
+    "grapple-up-0",
+    "grapple-up-1",
+    "die-up-0",
+    "die-up-1",
+    "die-up-2"
+  ],
+  "anims": [
+    {
+      "key": "zombie-idle-down",
+      "start": 0,
+      "end": 1,
+      "fps": 2
+    },
+    {
+      "key": "zombie-walk-down",
+      "start": 2,
+      "end": 5,
+      "fps": 4
+    },
+    {
+      "key": "zombie-lunge-down",
+      "start": 6,
+      "end": 7,
+      "fps": 6
+    },
+    {
+      "key": "zombie-grapple-down",
+      "start": 8,
+      "end": 9,
+      "fps": 6
+    },
+    {
+      "key": "zombie-die-down",
+      "start": 10,
+      "end": 12,
+      "fps": 6
+    },
+    {
+      "key": "zombie-idle-up",
+      "start": 13,
+      "end": 14,
+      "fps": 2
+    },
+    {
+      "key": "zombie-walk-up",
+      "start": 15,
+      "end": 18,
+      "fps": 4
+    },
+    {
+      "key": "zombie-lunge-up",
+      "start": 19,
+      "end": 20,
+      "fps": 6
+    },
+    {
+      "key": "zombie-grapple-up",
+      "start": 21,
+      "end": 22,
+      "fps": 6
+    },
+    {
+      "key": "zombie-die-up",
+      "start": 23,
+      "end": 25,
+      "fps": 6
+    }
+  ]
+}

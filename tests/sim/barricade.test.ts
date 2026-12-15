@@ -3,8 +3,8 @@ import {
   barricadeBreakSeconds,
   barricadeMaterial,
   buildBarricade,
-  updateBarricades,
 } from '../../src/sim/rules/barricade';
+import { updateObstacles } from '../../src/sim/rules/obstacles';
 import { TICK_DT, World } from '../../src/sim/World';
 import { zombiePath } from '../../src/sim/zombies/zombieAi';
 import { Zombie } from '../../src/sim/zombies/Zombie';
@@ -69,7 +69,7 @@ describe('barricadas', () => {
       attacker(w, n);
       let t = 0;
       while (w.grid.isBarricaded(3, 4) && t < 20) {
-        updateBarricades(w, TICK_DT);
+        updateObstacles(w, TICK_DT);
         t += TICK_DT;
       }
       expect(t).toBeCloseTo(seconds, 0);

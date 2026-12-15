@@ -1,0 +1,86 @@
+{
+  "key": "walls2",
+  "frameWidth": 64,
+  "frameHeight": 128,
+  "frames": [
+    "beige-plain-0",
+    "beige-windowL-0",
+    "beige-windowR-0",
+    "beige-windowBrokenL-0",
+    "beige-windowBrokenR-0",
+    "beige-doorClosedL-0",
+    "beige-doorClosedR-0",
+    "beige-doorOpenL-0",
+    "beige-doorOpenR-0",
+    "beige-doorBarricadedL-0",
+    "beige-doorBarricadedR-0"
+  ],
+  "anims": [
+    {
+      "key": "walls2-beige-plain",
+      "start": 0,
+      "end": 0,
+      "fps": 1
+    },
+    {
+      "key": "walls2-beige-windowL",
+      "start": 1,
+      "end": 1,
+      "fps": 1
+    },
+    {
+      "key": "walls2-beige-windowR",
+      "start": 2,
+      "end": 2,
+      "fps": 1
+    },
+    {
+      "key": "walls2-beige-windowBrokenL",
+      "start": 3,
+      "end": 3,
+      "fps": 1
+    },
+    {
+      "key": "walls2-beige-windowBrokenR",
+      "start": 4,
+      "end": 4,
+      "fps": 1
+    },
+    {
+      "key": "walls2-beige-doorClosedL",
+      "start": 5,
+      "end": 5,
+      "fps": 1
+    },
+    {
+      "key": "walls2-beige-doorClosedR",
+      "start": 6,
+      "end": 6,
+      "fps": 1
+    },
+    {
+      "key": "walls2-beige-doorOpenL",
+      "start": 7,
+      "end": 7,
+      "fps": 1
+    },
+    {
+      "key": "walls2-beige-doorOpenR",
+      "start": 8,
+      "end": 8,
+      "fps": 1
+    },
+    {
+      "key": "walls2-beige-doorBarricadedL",
+      "start": 9,
+      "end": 9,
+      "fps": 1
+    },
+    {
+      "key": "walls2-beige-doorBarricadedR",
+      "start": 10,
+      "end": 10,
+      "fps": 1
+    }
+  ]
+}

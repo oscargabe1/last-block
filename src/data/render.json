@@ -48,16 +48,35 @@
   "hud": {
     "logLines": 8
   },
-  "intentIcons": {
-    "explore": "👁",
-    "loot": "✋",
-    "shoot": "✚",
-    "melee": "✚",
-    "flee": "➜",
-    "hide": "…",
-    "barricade": "🔒",
-    "reload": "⟳",
-    "rest": "z",
-    "goToSignal": "⚑"
+  "lighting": {
+    "darkness": "#070a14",
+    "alpha": 0.74,
+    "depth": 100000000,
+    "radiusScale": 1.0,
+    "lampAlpha": 0.85,
+    "fireAlpha": 0.95,
+    "personalRadius": 1.6,
+    "personalAlpha": 0.7,
+    "flashlightAlpha": 0.45,
+    "silhouetteColor": "#3d4a3a",
+    "silhouetteAlpha": 0.85,
+    "flashlightSteps": 7
+  },
+  "fade": {
+    "alpha": 0.15,
+    "durationMs": 200
+  },
+  "corpseFadeAfterMs": 30000,
+  "intentIconFrames": {
+    "explore": "explore",
+    "loot": "loot",
+    "shoot": "combat",
+    "melee": "combat",
+    "flee": "flee",
+    "hide": "hide",
+    "barricade": "barricade",
+    "reload": "reload",
+    "rest": "rest",
+    "goToSignal": "signal"
   }
 }

@@ -113,7 +113,10 @@
     "minDistance": 6,
     "maxDistance": 12,
     "directionWeight": 1,
-    "repathSeconds": 0.5
+    "repathSeconds": 0.5,
+    "opennessWeight": 4.0,
+    "refugeBonus": 6.0,
+    "opennessRadius": 2
   },
   "silentWeapons": {
     "maxNoise": 4,

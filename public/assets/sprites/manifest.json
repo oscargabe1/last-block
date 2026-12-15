@@ -1,7 +1,18 @@
 {
   "sheets": [
     "brooks",
+    "cruz",
+    "kane",
+    "moreau",
+    "zombie",
     "floor",
-    "wall"
+    "objects",
+    "walls",
+    "walls2",
+    "icons",
+    "ui"
+  ],
+  "fonts": [
+    "pixel"
   ]
 }

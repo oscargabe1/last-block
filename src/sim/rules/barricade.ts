@@ -1,7 +1,6 @@
 import lootData from '../../data/loot.json';
 import pressureData from '../../data/pressure.json';
-import type { Barricade } from '../grid/Grid';
-import { dist, type Vec } from '../math';
+import type { Vec } from '../math';
 import type { World } from '../World';
 
 const P = pressureData;
@@ -38,38 +37,4 @@ export function buildBarricade(world: World, door: Vec, houseId: number): boolea
   world.grid.addBarricade(door.x, door.y);
   world.events.emit('barricadeBuilt', { houseId, pos: { ...door }, material });
   return true;
-}
-
-function attackersOf(world: World, b: Barricade): number {
-  return world.zombies.filter(
-    (z) =>
-      (z.state === 'chase' || z.state === 'investigate') &&
-      dist(z.pos, b) <= P.barricadeAttackRadius &&
-      z.path.length > 0 &&
-      z.path[0]?.x === b.x &&
-      z.path[0]?.y === b.y,
-  ).length;
-}
-
-/** Los zombies frente a una barricada la golpean; varios juntos la rompen más rápido. */
-export function updateBarricades(world: World, dt: number): void {
-  for (const b of [...world.grid.barricades.values()]) {
-    const n = attackersOf(world, b);
-    if (n === 0) continue;
-    const before = b.hp;
-    b.hp -= dt / barricadeBreakSeconds(n);
-    // Golpes audibles cada cuarto de vida.
-    if (Math.floor(before * 4) !== Math.floor(b.hp * 4)) {
-      world.emitNoise({
-        pos: { x: b.x, y: b.y },
-        radius: P.barricadeHitNoiseRadius,
-        kind: 'barricade',
-        sourceId: null,
-      });
-    }
-    if (b.hp <= 0) {
-      world.grid.removeBarricade(b.x, b.y);
-      world.events.emit('barricadeBroken', { houseId: b.houseId, pos: { x: b.x, y: b.y } });
-    }
-  }
 }

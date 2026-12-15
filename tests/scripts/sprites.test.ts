@@ -73,3 +73,17 @@ describe('PNG', () => {
     expect([...inflateSync(idat)]).toEqual([0, 255, 0, 0, 255, 0, 0, 0, 0]);
   });
 });
+
+describe('fuente bitmap', () => {
+  it('parsea glifos y genera XML BMFont con avance = ancho + 1', async () => {
+    const { parseFont, buildFont } = await import('../../scripts/sprites/font');
+    const def = parseFont('font mini 2 2\nglyph A\n0.\n00\nglyph space\n.\n.\n');
+    expect(def.glyphs.map((g) => g.ch)).toEqual(['A', ' ']);
+    const f = buildFont(def);
+    expect(f.width).toBe(3 + 2);
+    expect(f.xml).toContain(
+      '<char id="65" x="0" y="0" width="2" height="2" xoffset="0" yoffset="0" xadvance="3"',
+    );
+    expect(f.xml).toContain('<char id="32"');
+  });
+});

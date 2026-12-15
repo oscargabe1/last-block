@@ -59,6 +59,8 @@ export class Survivor {
   path: Vec[] = [];
   mode: SurvivorMode = 'active';
   running = false;
+  /** Arriba en la casa de dos pisos: los zombies no lo ven. */
+  hidden = false;
   /** Descansando (recupera aguante más rápido). */
   resting = false;
   /** Distancia recorrida en el tick actual (para el ruido de pasos). */

@@ -1,0 +1,16 @@
+{
+  "key": "ui",
+  "frameWidth": 24,
+  "frameHeight": 24,
+  "frames": [
+    "panel-0"
+  ],
+  "anims": [
+    {
+      "key": "ui-panel",
+      "start": 0,
+      "end": 0,
+      "fps": 1
+    }
+  ]
+}

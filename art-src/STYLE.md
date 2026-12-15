@@ -25,8 +25,23 @@ Pixel art isométrico 2:1, de noche, urbano y apagado. Inspirado en `References/
 - **Legibilidad sobre contraste:** de noche, ropa y piel deben separarse del asfalto (`2`); por eso la camisa de Brooks es `m` y no azul marino.
 - **Escala en pantalla:** solo enteros (1×, 2×, 3×), sin suavizado.
 
+## Contenido de art-src/
+
+| Archivo | Qué es |
+| --- | --- |
+| `sprites/{brooks,kane,moreau,cruz}.sprite` | Personajes 32×32: idle, walk, run, shoot, melee, grapple, die × (down, up) |
+| `sprites/zombie.sprite` | Zombie 32×32: idle, walk, lunge, grapple, die × (down, up) |
+| `tiles/floor.sprite` | Pisos 64×32: calle, callejón, banqueta, pasto, madera, baldosa, techo, marca de colisión |
+| `tiles/walls.sprite` | Muros de 1 piso 64×80 por material (siding azul, ladrillo, concreto) × variantes (liso, ventana, ventana rota, puerta cerrada/abierta/barricada, caras L/R) |
+| `tiles/walls2.sprite` | Muros de 2 pisos 64×128 (siding beige) |
+| `tiles/objects.sprite` | Objetos 128×112 (ancla 64, 88): autos, chatarra, auto en llamas (animado), contenedor, poste, barricada policial, vallas, muebles, escalera |
+| `ui/icons.sprite` | Iconos de intención 12×12 |
+| `ui/ui.sprite` | Marco de panel 9-slice del HUD |
+| `font/pixel.font` | Fuente bitmap propia 5×7 con tildes, ñ, ¿ y ¡ (→ PNG + XML BMFont) |
+| `maps/block01.txt` | Layout de la cuadra (→ `npm run map` → mapa de Tiled) |
+
 ## Flujo
 
-1. Editar matrices en `art-src/**/*.sprite` (una fila por línea, un carácter por píxel).
-2. `npm run sprites` → PNG + JSON en `public/assets/sprites/` (`npm run sprites -- --preview <carpeta>` también genera vistas ×4).
-3. Ver el resultado en el juego o en `?preview=style`.
+1. Editar matrices en `art-src/**/*.sprite` (una fila por línea, un carácter por píxel), la fuente en `art-src/font/` o el layout en `art-src/maps/`.
+2. `npm run assets` (= `npm run sprites` + `npm run map`) → PNG + JSON en `public/assets/sprites/` y el mapa de Tiled en `public/assets/maps/` (`npm run sprites -- --preview <carpeta>` también genera vistas ×4).
+3. Ver el resultado en el juego. El mapa de Tiled se puede abrir y retocar en Tiled; si se vuelve a correr `npm run map`, se regenera desde el layout.

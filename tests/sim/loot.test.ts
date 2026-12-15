@@ -11,7 +11,8 @@ describe('loot', () => {
     const c = new World({ seed: 12 }, { noSpawns: true }).loot.map((p) => p.contents);
     expect(a).toEqual(b);
     expect(a).not.toEqual(c);
-    expect(make().loot.length).toBe(10);
+    expect(make().loot.length).toBe(12);
+    expect(make().loot.filter((p) => p.upstairs)).toHaveLength(1);
   });
 
   it('munición escasa: la mitad de balas en el loot', () => {

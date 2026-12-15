@@ -92,18 +92,24 @@ Cada milestone incluye un prompt listo para pegar en Claude Code.
 
 - [x] Paleta de 32 colores y hoja de estilo en `art-src/` (inspirada en `References/`, sin copiar assets).
 - [x] `scripts/build-sprites.ts`: matrices de píxeles indexadas → sprite sheets PNG + JSON de animaciones.
-- [ ] Validación de estilo: primero un personaje (idle + caminar) y una casa; revisar antes de seguir. _(Brooks + casa listos en `?preview=style`; falta tu visto bueno.)_
-- [ ] Tileset isométrico 64×32: calle, banqueta, pasto, pisos, muros, techos, puertas, ventanas, autos, muebles.
-- [ ] Mapa de la cuadra en Tiled (4 casas, tienda, callejón, autos) con las capas de la spec; carga en Phaser.
-- [ ] Variaciones por semilla (inicio, zombies, loot, puertas, ventanas rotas, autos).
-- [ ] Techos y paredes frontales que se desvanecen al entrar; puertas y ventanas funcionales.
-- [ ] Iluminación nocturna: capa oscura con luz de linterna, postes y fuego; zombies fuera de la luz como siluetas.
-- [ ] Sprites y animaciones de los 4 personajes y el zombie (4 direcciones + espejo).
-- [ ] HUD final: timer, retrato, intención, aguante, munición, postura, puntaje.
+- [x] Validación de estilo: primero un personaje (idle + caminar) y una casa; revisar antes de seguir. _(aprobada)_
+- [x] Tileset isométrico 64×32: calle, banqueta, pasto, pisos, muros, techos, puertas, ventanas, autos, muebles.
+- [x] Mapa de la cuadra en Tiled (4 casas, tienda, callejón, autos) con las capas de la spec; carga en Phaser.
+- [x] Variaciones por semilla (inicio, zombies, loot, puertas, ventanas rotas, autos).
+- [x] Techos y paredes frontales que se desvanecen al entrar; puertas y ventanas funcionales.
+- [x] Iluminación nocturna: capa oscura con luz de linterna, postes y fuego; zombies fuera de la luz como siluetas.
+- [x] Sprites y animaciones de los 4 personajes y el zombie (4 direcciones + espejo).
+- [x] HUD final: timer, retrato, intención, aguante, munición, postura, puntaje.
 
-**Gate:** vertical slice jugable de principio a fin con arte propio.
+**Gate:** vertical slice jugable de principio a fin con arte propio. ✅
 
-**Pendientes heredados de M2 (entran en M3):** Parkour de Cruz (vallas y ventanas), puertas reales (se abren al pasar, los zombies empujan 3 s) con barricadas sobre ellas, iconos de intención en pixel art (hoy son emojis), HUD final y balance de los presets con F3.
+**Notas / pendientes M3:**
+- Heredados de M2, resueltos: Parkour de Cruz (vallas y ventanas sin romperlas), puertas reales (se abren al pasar y el personaje las cierra detrás; los zombies empujan 3 s, menos con varios, y quedan abiertas), barricadas sobre puertas, ventanas que los zombies rompen en 4 s (ruido 6), iconos de intención en pixel art, HUD final.
+- Decisiones: casa de dos pisos = edificio alto + escalera como punto de loot "piso de arriba" (subir lleva 3 s y mientras está arriba no lo ven); fuente bitmap propia (`art-src/font/`); el mapa de Tiled se genera desde `art-src/maps/block01.txt` con `npm run map` (se puede abrir en Tiled); postes y fuego afectan la simulación (bajo la luz los zombies ven a 7 tiles).
+- Variaciones por semilla: inicio (puntos `@`), zombies, loot, 40% de puertas abiertas, 15% de ventanas rotas, 2–3 autos en 5 lugares opcionales.
+- Render: oscuridad con RenderTexture y gradientes radiales (linterna, brillo del personaje, postes, fuego con parpadeo); zombies fuera de la luz como siluetas; cadáveres que se desvanecen a los 30 s.
+- Balance (12 semillas, densidad media, con puertas cerradas en el mapa real): Kane Exterminador ~25%, Moreau Fantasma ~33%, Cruz Saqueadora ~50%, Brooks Atrincherado ~17%. Casi todas las muertes son huyendo al aire libre rodeado; se agregó a la huida preferir zonas abiertas y refugios con puerta. Seguir ajustando con F3 (valores en `src/data/`).
+- Pendiente: las pantallas de selección y resultados (HTML) siguen con fuente monoespaciada; la barra de milagros y las posturas del HUD llegan con M4.
 
 **Prompt:**
 

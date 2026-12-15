@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import renderConfig from '../data/render.json';
+import { FONT } from '../render/assets';
 import { formatClock } from '../render/format';
 import { NARRATED_EVENTS, narrate } from '../render/narrator';
+import { frameIndex } from '../render/sprites';
 import { ITEMS } from '../sim/config';
 import type { ActionId, SimEventMap } from '../sim/events';
 import type { GameScene } from './GameScene';
@@ -20,17 +22,27 @@ const ACTION_LABELS: Record<ActionId, string> = {
   rest: 'Descansar',
   goToSignal: 'Ir a señal',
 };
+const S = 2; // escala entera del HUD
+const PAD = 6;
 
 /**
- * HUD provisional (el definitivo llega en M3): timer, estado del personaje, puntaje y
- * log narrado (Tab). Escena paralela para no heredar el zoom de la cámara del juego.
+ * HUD final: timer arriba al centro; retrato, nombre, intención, aguante, munición, postura y
+ * puntaje arriba a la izquierda; log narrado a la derecha (Tab). Fuente bitmap propia y marcos
+ * 9-slice del arte, a escala entera. Escena paralela para no heredar el zoom de la cámara.
  */
 export class HudScene extends Phaser.Scene {
   private gameScene!: GameScene;
-  private timer!: Phaser.GameObjects.Text;
-  private status!: Phaser.GameObjects.Text;
-  private logText!: Phaser.GameObjects.Text;
-  private endText!: Phaser.GameObjects.Text;
+  private timerPanel!: Phaser.GameObjects.NineSlice;
+  private timer!: Phaser.GameObjects.BitmapText;
+  private statusPanel!: Phaser.GameObjects.NineSlice;
+  private portrait!: Phaser.GameObjects.Image;
+  private name!: Phaser.GameObjects.BitmapText;
+  private intentIcon!: Phaser.GameObjects.Image;
+  private status!: Phaser.GameObjects.BitmapText;
+  private staminaBar!: Phaser.GameObjects.Graphics;
+  private logPanel!: Phaser.GameObjects.NineSlice;
+  private logText!: Phaser.GameObjects.BitmapText;
+  private endText!: Phaser.GameObjects.BitmapText;
   private log: string[] = [];
   private logVisible = true;
 
@@ -43,47 +55,41 @@ export class HudScene extends Phaser.Scene {
     this.log = [];
   }
 
-  create(): void {
-    const font = { fontFamily: 'monospace', color: '#e8e8e8' };
-    this.timer = this.add
-      .text(0, 12, '5:00', { ...font, fontSize: '28px', stroke: '#000', strokeThickness: 5 })
-      .setOrigin(0.5, 0);
-    this.status = this.add.text(12, 12, '', {
-      ...font,
-      fontSize: '13px',
-      backgroundColor: '#000000aa',
-      padding: { x: 8, y: 6 },
-    });
-    this.logText = this.add
-      .text(0, 12, '', {
-        ...font,
-        fontSize: '12px',
-        backgroundColor: '#000000aa',
-        padding: { x: 8, y: 6 },
-        wordWrap: { width: 320 },
-      })
-      .setOrigin(1, 0);
-    this.endText = this.add
-      .text(0, 0, '', {
-        ...font,
-        fontSize: '30px',
-        stroke: '#000',
-        strokeThickness: 6,
-        align: 'center',
-      })
-      .setOrigin(0.5)
-      .setVisible(false);
+  private panel(): Phaser.GameObjects.NineSlice {
+    return this.add.nineslice(0, 0, 'ui', 0, 24, 24, 8, 8, 8, 8).setOrigin(0).setScale(S);
+  }
 
+  private text(size = 1): Phaser.GameObjects.BitmapText {
+    return this.add.bitmapText(0, 0, FONT, '', 9 * S * size).setTint(0xe2dccb);
+  }
+
+  create(): void {
     const world = this.gameScene.world;
+    const s = world.survivor;
+    this.timerPanel = this.panel();
+    this.timer = this.text(1.5).setOrigin(0.5, 0);
+    this.statusPanel = this.panel();
+    this.portrait = this.add
+      .image(0, 0, s.character.id, frameIndex(this, s.character.id, 'idle-down-0'))
+      .setOrigin(0)
+      .setScale(S)
+      .setCrop(10, 3, 12, 14);
+    this.name = this.text();
+    this.intentIcon = this.add.image(0, 0, 'icons', 0).setOrigin(0).setScale(S);
+    this.status = this.text();
+    this.staminaBar = this.add.graphics();
+    this.logPanel = this.panel();
+    this.logText = this.text();
+    this.endText = this.text(2).setOrigin(0.5).setVisible(false).setDropShadow(2, 2, 0x000000, 1);
+
     for (const type of NARRATED_EVENTS) {
       world.events.on(type, (e: SimEventMap[typeof type]) => {
         const line = narrate(world, type, e);
         if (!line) return;
-        this.log.push(`${formatClock(world.timeLeft)}  ${line}`);
+        this.log.push(`${formatClock(world.timeLeft)} ${line}`);
         if (this.log.length > renderConfig.hud.logLines) this.log.shift();
       });
     }
-
     this.input.keyboard?.on(Phaser.Input.Keyboard.Events.KEY_DOWN + 'TAB', (e: KeyboardEvent) => {
       e.preventDefault();
       this.logVisible = !this.logVisible;
@@ -94,34 +100,81 @@ export class HudScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const world = this.gameScene.world;
     const s = world.survivor;
-    this.timer.setPosition(width / 2, 12).setText(formatClock(world.timeLeft));
+    const line = 11 * S;
 
+    // Timer.
+    this.timer.setText(formatClock(world.timeLeft));
+    const tw = this.timer.width + PAD * 2 * S;
+    this.timerPanel
+      .setPosition(Math.round(width / 2 - tw / 2), 8)
+      .setSize(tw / S, (this.timer.height + PAD * 2 * S) / S);
+    this.timer.setPosition(Math.round(width / 2), 8 + PAD * S);
+    this.timer.setTint(world.timeLeft <= 30 ? 0xc2453a : 0xe2dccb);
+
+    // Panel de estado.
+    const x0 = 8;
+    const y0 = 8;
+    const inner = x0 + PAD * S;
+    this.portrait.setPosition(inner - 10 * S, y0 + PAD * S - 3 * S);
+    const tx = inner + 14 * S;
+    this.name.setText(s.character.fullName).setPosition(tx, y0 + PAD * S);
+    const action = s.ai.current;
+    const iconName = action
+      ? (renderConfig.intentIconFrames as Record<string, string>)[action]
+      : undefined;
+    this.intentIcon.setVisible(iconName !== undefined).setPosition(tx, y0 + PAD * S + line);
+    if (iconName) this.intentIcon.setFrame(frameIndex(this, 'icons', `${iconName}-0`));
     const ammo =
-      s.firearms.map((f) => `${f.def.name} ${f.mag}/${f.reserve}`).join(' · ') ||
+      s.firearms.map((f) => `${f.def.name} ${f.mag}/${f.reserve}`).join('  ') ||
       'sin armas de fuego';
     const inv = Object.entries(s.inventory)
       .filter(([, n]) => n > 0)
       .map(([k, n]) => `${ITEMS.find((i) => i.id === k)?.name ?? k} ×${n}`)
-      .join(' ');
-    this.status.setText(
-      [
-        `${s.character.fullName}`,
-        `Intención: ${s.ai.current ? ACTION_LABELS[s.ai.current] : '—'}${s.ai.panic ? ' (pánico)' : ''}`,
-        `Aguante ${'▮'.repeat(Math.round(s.stamina * 10)).padEnd(10, '▯')}${s.woundTimer > 0 ? '  HERIDO' : ''}`,
-        `${ammo}`,
-        inv ? `Objetos: ${inv}` : '',
-        `Puntos ${world.score.raw} ×${world.score.streak.toFixed(1)}`,
-        'Postura: — (M4)',
-      ]
-        .filter(Boolean)
-        .join('\n'),
-    );
+      .join('  ');
+    const lines = [
+      `${action ? ACTION_LABELS[action] : '—'}${s.ai.panic ? ' (pánico)' : ''}${s.woundTimer > 0 ? ' · herido' : ''}`,
+      'Aguante',
+      ammo,
+      inv || ' ',
+      'Postura: — (M4)',
+      `Puntos ${world.score.raw}  ×${world.score.streak.toFixed(1)}`,
+    ];
+    this.status
+      .setText(lines.join('\n'))
+      .setPosition(tx + 14 * S, y0 + PAD * S + line)
+      .setLineSpacing(2 * S);
+    // Barra de aguante (en la segunda línea).
+    const by = y0 + PAD * S + line + this.status.height / lines.length + 2 * S;
+    const bx = tx + 14 * S + 44 * S;
+    const bw = 60 * S;
+    this.staminaBar.clear();
+    this.staminaBar.fillStyle(0x14161a).fillRect(bx, by, bw, 5 * S);
+    this.staminaBar
+      .fillStyle(s.stamina < 0.25 ? 0xc2453a : 0xf3cf6a)
+      .fillRect(bx + S, by + S, (bw - 2 * S) * s.stamina, 3 * S);
+    const pw =
+      Math.max(this.name.x + this.name.width, this.status.x + this.status.width, bx + bw) -
+      x0 +
+      PAD * S;
+    const ph = this.status.y + this.status.height - y0 + PAD * S;
+    this.statusPanel.setPosition(x0, y0).setSize(pw / S, ph / S);
 
+    // Log narrado (Tab).
+    const showLog = this.logVisible && this.log.length > 0;
     this.logText
-      .setPosition(width - 12, 12)
-      .setVisible(this.logVisible && this.log.length > 0)
-      .setText(this.log.join('\n'));
+      .setVisible(showLog)
+      .setText(this.log.join('\n'))
+      .setLineSpacing(2 * S)
+      .setMaxWidth(Math.min(340 * S, width / 2));
+    const lw = this.logText.width + PAD * 2 * S;
+    const lh = this.logText.height + PAD * 2 * S;
+    this.logPanel
+      .setVisible(showLog)
+      .setPosition(width - 8 - lw, 8)
+      .setSize(lw / S, lh / S);
+    this.logText.setPosition(width - 8 - lw + PAD * S, 8 + PAD * S);
 
+    // Fin de partida (los resultados aparecen después).
     const o = world.outcome;
     if (o && !this.endText.visible) {
       this.endText
@@ -130,9 +183,9 @@ export class HudScene extends Phaser.Scene {
             ? `${s.character.name} sobrevivió`
             : `${s.character.name} murió en el ${formatClock(o.time)}`,
         )
-        .setColor(o.result === 'survived' ? '#9cc47f' : '#e0563b')
+        .setTint(o.result === 'survived' ? 0x9cc47f : 0xc2453a)
         .setVisible(true);
     }
-    this.endText.setPosition(width / 2, height / 2);
+    this.endText.setPosition(Math.round(width / 2), Math.round(height / 2));
   }
 }

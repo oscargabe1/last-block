@@ -1,0 +1,17 @@
+{
+  "comment": "Variaciones por semilla y reglas de puertas/ventanas (spec: Mapa, Zombies > Ventanas).",
+  "doorOpenChance": 0.4,
+  "brokenWindowChance": 0.15,
+  "carSlotsMin": 2,
+  "carSlotsMax": 3,
+  "doorPushSeconds": 3,
+  "windowBreakSeconds": 4,
+  "windowBreakNoiseRadius": 6,
+  "doorOpenDistance": 0.9,
+  "doorCloseDistance": 1.3,
+  "doorCloseDelaySeconds": 1,
+  "attackRadius": 1.3,
+  "doorPathCost": 4,
+  "windowPathCost": 6,
+  "upstairsClimbSeconds": 3
+}

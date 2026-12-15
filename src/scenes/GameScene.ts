@@ -7,8 +7,11 @@ import { CameraController } from '../render/CameraController';
 import { EntityRenderer } from '../render/EntityRenderer';
 import { FixedStepper } from '../render/fixedStep';
 import { mapScreenBounds, screenToTileIndex, tileToScreen } from '../render/iso';
-import { renderGrid } from '../render/MapRenderer';
+import { MAP_KEY } from '../render/assets';
+import { Lighting } from '../render/Lighting';
+import { MapView } from '../render/MapRenderer';
 import { WorldDecor } from '../render/WorldDecor';
+import { parseTiledMap, type TiledMapJson } from '../sim/map/tiledMap';
 import type { MatchConfig } from '../sim/config';
 import { matchSummary } from '../sim/rules/summary';
 import { TICK_DT, World } from '../sim/World';
@@ -23,6 +26,8 @@ export class GameScene extends Phaser.Scene {
   private config!: MatchConfig;
   private entities!: EntityRenderer;
   private decor!: WorldDecor;
+  private mapView!: MapView;
+  private lighting!: Lighting;
   private debugDraw!: DebugDraw;
   private stepper!: FixedStepper;
   private music!: Phaser.Sound.BaseSound;
@@ -38,13 +43,16 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.world = new World(this.config);
+    // El mapa de Tiled cargado por Phaser se parsea en la simulación (pura).
+    const { map, visual } = parseTiledMap(this.cache.json.get(MAP_KEY) as TiledMapJson);
+    this.world = new World(this.config, { map });
     const { grid } = this.world;
 
     this.cameras.main.setBackgroundColor(renderConfig.colors.background);
-    renderGrid(this, grid);
-    this.decor = new WorldDecor(this, this.world);
-    this.entities = new EntityRenderer(this);
+    this.mapView = new MapView(this, this.world, visual);
+    this.decor = new WorldDecor(this);
+    this.entities = new EntityRenderer(this, this.world);
+    this.lighting = new Lighting(this);
     this.debugDraw = new DebugDraw(this, this.world);
     this.hoverMarker = this.add.graphics().setDepth(Number.MAX_SAFE_INTEGER).setVisible(false);
     this.stepper = new FixedStepper(TICK_DT, renderConfig.maxStepsPerFrame);
@@ -80,7 +88,6 @@ export class GameScene extends Phaser.Scene {
 
     this.scene.launch(HUD_SCENE_KEY, { game: this });
     this.scene.launch(DEBUG_SCENE_KEY, { game: this });
-    this.entities.update(this.world, 1);
   }
 
   private showResults(): void {
@@ -99,8 +106,10 @@ export class GameScene extends Phaser.Scene {
       for (let i = 0; i < steps && !this.world.finished; i++) this.world.step();
     }
     const alpha = this.world.finished ? 1 : this.stepper.alpha;
+    this.mapView.update(this.world);
     this.decor.update(this.world, delta);
-    this.entities.update(this.world, alpha);
+    this.entities.update(this.world, alpha, delta);
+    this.lighting.update(this.world, this.entities.survivorScreen, delta);
     this.debugDraw.update(this.world, alpha, this.debugVisible, delta, this.cameras.main.zoom);
 
     // Espacio: centrar en el personaje; mantenerlo = seguirlo.

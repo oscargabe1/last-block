@@ -10,7 +10,9 @@
     "test": "vitest run",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "sprites": "tsx scripts/build-sprites.ts"
+    "sprites": "tsx scripts/build-sprites.ts",
+    "map": "tsx scripts/build-map.ts",
+    "assets": "npm run sprites && npm run map"
   },
   "dependencies": {
     "phaser": "^4.3.0"

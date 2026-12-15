@@ -1,12 +1,14 @@
 import simConfig from '../data/sim.json';
-import testMapDef from '../data/testMap.json';
+import block01 from '../../public/assets/maps/block01.json';
 import { defaultMatchConfig, type Density, type MatchConfig } from './config';
 import { EventBus, type MatchResult, type Noise } from './events';
 import type { Grid } from './grid/Grid';
-import { buildTestMap, type GameMap, type House } from './grid/testMap';
+import type { GameMap, House, LightSource } from './grid/testMap';
+import { parseTiledMap, type TiledMapJson } from './map/tiledMap';
 import type { Vec } from './math';
 import { Rng } from './rng';
-import { updateBarricades } from './rules/barricade';
+import { updateObstacles } from './rules/obstacles';
+import { applyVariations, type SlotCar } from './rules/variations';
 import { checkContacts, updateGrapple } from './rules/grapple';
 import { updateThrown, type ThrownItem } from './rules/items';
 import { createLootPoints, type LootPoint } from './rules/loot';
@@ -41,6 +43,11 @@ export interface Outcome {
   time: number;
 }
 
+/** La cuadra de Tiled (public/assets/maps/block01.json). Cada mundo la parsea de nuevo: es mutable. */
+export function defaultMap(): GameMap {
+  return parseTiledMap(block01 as unknown as TiledMapJson).map;
+}
+
 export class World {
   readonly config: MatchConfig;
   readonly rng: Rng;
@@ -52,6 +59,10 @@ export class World {
   loot: LootPoint[] = [];
   thrown: ThrownItem[] = [];
   furnitureUsed = new Map<number, number>();
+  /** Postes y fuegos del mapa. */
+  readonly lights: LightSource[];
+  /** Autos puestos por la semilla en lugares opcionales. */
+  readonly slotCars: SlotCar[];
   /** Señal del jugador (milagro de M4). */
   signal: Vec | null = null;
   tick = 0;
@@ -67,13 +78,16 @@ export class World {
   constructor(config: Partial<MatchConfig> & { seed: number }, options: WorldOptions = {}) {
     this.config = { ...defaultMatchConfig(config.seed), ...config };
     this.rng = new Rng(this.config.seed);
-    const map = options.map ?? buildTestMap(testMapDef);
+    const map = options.map ?? defaultMap();
     this.grid = map.grid;
     this.houses = map.houses;
+    this.lights = map.lights ?? [];
     this.noSpawns = options.noSpawns ?? false;
+    this.slotCars = applyVariations(this, map.carSlots ?? []);
 
-    const start = options.survivorStart ?? this.pickSurvivorStart();
+    const start = options.survivorStart ?? this.pickSurvivorStart(map.spawnPoints ?? []);
     this.survivor = new Survivor(this.config, start);
+    this.grid.parkour = this.survivor.character.ability === 'parkour';
     this.refuge = createRefugeState(start);
     this.loot = createLootPoints(this);
     attachScoring(this);
@@ -149,7 +163,7 @@ export class World {
     deliverNoises(this);
     for (const z of this.zombies) updateZombie(this, z, dt);
     separateZombies(this);
-    updateBarricades(this, dt);
+    updateObstacles(this, dt);
 
     // 3. Reglas.
     checkContacts(this);
@@ -166,7 +180,9 @@ export class World {
     return this.outcome;
   }
 
-  private pickSurvivorStart(): Vec {
+  private pickSurvivorStart(spawns: readonly Vec[]): Vec {
+    const usable = spawns.filter((p) => this.grid.isWalkable(p.x, p.y));
+    if (usable.length > 0) return this.rng.pick(usable);
     const candidates: Vec[] = [];
     for (let y = 0; y < this.grid.height; y++) {
       for (let x = 0; x < this.grid.width; x++) {

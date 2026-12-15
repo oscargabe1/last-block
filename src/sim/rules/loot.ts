@@ -14,6 +14,8 @@ export interface LootPoint {
   houseId: number;
   pos: Vec;
   kind: string;
+  /** Escalera al piso de arriba: subir lleva tiempo y oculta al personaje. */
+  upstairs: boolean;
   looted: boolean;
   contents: LootItem[];
 }
@@ -51,6 +53,7 @@ export function createLootPoints(world: World): LootPoint[] {
         houseId: h.id,
         pos: { x: spot.x, y: spot.y },
         kind: spot.kind,
+        upstairs: spot.upstairs === true,
         looted: false,
         contents: [rollLootItem(world.rng, world.scarceAmmo)],
       });
@@ -127,6 +130,7 @@ export function callPoliceRadio(world: World): LootPoint | null {
     houseId: -1,
     pos,
     kind: 'caja de refuerzo',
+    upstairs: false,
     looted: false,
     contents,
   };

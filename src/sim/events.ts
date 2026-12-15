@@ -70,6 +70,8 @@ export interface SimEventMap {
   radioCalled: { pos: Vec; contents: string };
   barricadeBuilt: { houseId: number; pos: Vec; material: 'tape' | 'furniture' };
   barricadeBroken: { houseId: number; pos: Vec };
+  doorOpened: { pos: Vec; by: 'survivor' | 'zombie' };
+  windowBroken: { houseId: number; pos: Vec };
   trailStarted: { houseId: number };
   panicStarted: Record<string, never>;
   scoreAwarded: { category: ScoreCategory; points: number; multiplier: number };
