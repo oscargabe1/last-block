@@ -15,6 +15,27 @@
     "wallRight": "#47433d",
     "outline": "#14161a",
     "survivor": "#3b7dd8",
-    "survivorHighlight": "#8fb8f0"
-  }
+    "survivorHighlight": "#8fb8f0",
+    "floor": "#4a3f33",
+    "door": "#6b4a2b",
+    "zombie": "#5d8a4a",
+    "zombieHighlight": "#9cc47f",
+    "grappleRing": "#e0563b",
+    "woundTint": "#f29b8b",
+    "deadTint": "#555555"
+  },
+  "debug": {
+    "stateColors": {
+      "wander": "#9a9a9a",
+      "investigate": "#e8c547",
+      "chase": "#e0563b",
+      "lunge": "#d14fd1",
+      "grapple": "#ff9a3c",
+      "knockdown": "#5b8def",
+      "dead": "#333333"
+    },
+    "noiseFadeSeconds": 0.6,
+    "eventLogLines": 10
+  },
+  "maxStepsPerFrame": 5
 }

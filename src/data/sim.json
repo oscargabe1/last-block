@@ -1,3 +1,5 @@
 {
-  "tickRate": 20
+  "tickRate": 20,
+  "matchDurationSeconds": 300,
+  "decisionIntervalSeconds": 0.25
 }

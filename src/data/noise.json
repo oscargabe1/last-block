@@ -1,0 +1,10 @@
+{
+  "comment": "Radios de ruido en tiles (spec: Zombies > Percepción > Oído). Los de armas se usan desde M2.",
+  "melee": 3,
+  "silencedPistol": 4,
+  "pistol": 10,
+  "rifle": 14,
+  "shotgun": 14,
+  "carAlarm": 12,
+  "windowBreak": 6
+}

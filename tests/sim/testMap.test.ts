@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import testMapDef from '../../src/data/testMap.json';
-import { Grid } from '../../src/sim/grid/Grid';
+import { findPath } from '../../src/sim/grid/astar';
 import { buildTestMap } from '../../src/sim/grid/testMap';
 
 describe('mapa de prueba', () => {
-  const grid = buildTestMap(testMapDef);
+  const { grid, houses } = buildTestMap(testMapDef);
 
   it('mide 48×48', () => {
     expect(grid.width).toBe(48);
@@ -23,15 +23,30 @@ describe('mapa de prueba', () => {
     expect(grid.get(6, 24)).toBe('grass');
   });
 
-  it('tiene 4 casas como bloques de muro que bloquean el paso', () => {
-    expect(testMapDef.houses).toHaveLength(4);
-    for (const h of testMapDef.houses) {
-      expect(grid.get(h.x, h.y)).toBe('wall');
-      expect(grid.get(h.x + h.w - 1, h.y + h.h - 1)).toBe('wall');
-      expect(grid.isBlocked(h.x, h.y)).toBe(true);
+  it('tiene 4 casas huecas con muros, puertas e interior', () => {
+    expect(houses).toHaveLength(4);
+    for (const h of houses) {
+      const { x, y, w } = h.rect;
+      expect(grid.get(x, y)).toBe('wall');
+      expect(grid.get(x + w - 1, y)).toBe('wall');
+      expect(h.interior.length).toBeGreaterThan(10);
+      for (const t of h.interior) {
+        expect(grid.get(t.x, t.y)).toBe('floor');
+        expect(grid.buildingAt(t.x, t.y)).toBe(h.id);
+      }
+      for (const d of h.doors) {
+        expect(grid.get(d.x, d.y)).toBe('door');
+        expect(grid.isWalkable(d.x, d.y)).toBe(true);
+      }
     }
-    const walls = countKind(grid, 'wall');
-    expect(walls).toBe(testMapDef.houses.reduce((n, h) => n + h.w * h.h, 0));
+  });
+
+  it('todo el interior de cada casa es alcanzable desde la calle', () => {
+    for (const h of houses) {
+      for (const t of h.interior) {
+        expect(findPath(grid, { x: 0, y: 0 }, t), `casa ${h.id} tile ${t.x},${t.y}`).not.toBeNull();
+      }
+    }
   });
 
   it('fuera de la grilla cuenta como bloqueado', () => {
@@ -40,10 +55,3 @@ describe('mapa de prueba', () => {
     expect(() => grid.get(48, 0)).toThrow(RangeError);
   });
 });
-
-function countKind(grid: Grid, kind: string): number {
-  let n = 0;
-  for (let y = 0; y < grid.height; y++)
-    for (let x = 0; x < grid.width; x++) if (grid.get(x, y) === kind) n++;
-  return n;
-}

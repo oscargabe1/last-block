@@ -7,17 +7,22 @@ export const TEX = {
   street: 'ph-street',
   sidewalk: 'ph-sidewalk',
   grass: 'ph-grass',
+  floor: 'ph-floor',
+  door: 'ph-door',
   wall: 'ph-wall',
   survivor: 'ph-survivor',
+  zombie: 'ph-zombie',
 } as const;
 
 const C = renderConfig.colors;
-const hex = (c: string): number => Phaser.Display.Color.HexStringToColor(c).color;
+export const hex = (c: string): number => Phaser.Display.Color.HexStringToColor(c).color;
 const WALL_H = renderConfig.wallHeight;
 
 /** Origen de la textura de cubo: centro del rombo de la base. */
 export const WALL_ORIGIN = { x: 0.5, y: (TILE_H / 2 + WALL_H) / (TILE_H + WALL_H) };
-export const SURVIVOR_SIZE = { w: 14, h: 28 };
+export const ACTOR_SIZE = { w: 14, h: 28 };
+/** Origen de las cápsulas: los pies sobre el centro del tile. */
+export const ACTOR_ORIGIN = { x: 0.5, y: 1 - 2 / ACTOR_SIZE.h };
 
 function diamond(g: Phaser.GameObjects.Graphics, ox: number, oy: number, fill: number): void {
   const hw = TILE_W / 2;
@@ -46,33 +51,38 @@ function floorTexture(scene: Phaser.Scene, key: string, fill: string, edge: stri
   g.destroy();
 }
 
+function quad(g: Phaser.GameObjects.Graphics, pts: [number, number][], fill: number): void {
+  g.fillStyle(fill);
+  g.fillPoints(
+    pts.map(([x, y]) => new Phaser.Math.Vector2(x, y)),
+    true,
+  );
+}
+
 function cubeTexture(scene: Phaser.Scene): void {
   const g = scene.make.graphics({}, false);
   const hw = TILE_W / 2;
   const hh = TILE_H / 2;
-  // Cara izquierda
-  g.fillStyle(hex(C.wallLeft));
-  g.fillPoints(
+  quad(
+    g,
     [
-      { x: 0, y: hh },
-      { x: hw, y: TILE_H },
-      { x: hw, y: TILE_H + WALL_H },
-      { x: 0, y: hh + WALL_H },
-    ].map((p) => new Phaser.Math.Vector2(p.x, p.y)),
-    true,
+      [0, hh],
+      [hw, TILE_H],
+      [hw, TILE_H + WALL_H],
+      [0, hh + WALL_H],
+    ],
+    hex(C.wallLeft),
   );
-  // Cara derecha
-  g.fillStyle(hex(C.wallRight));
-  g.fillPoints(
+  quad(
+    g,
     [
-      { x: hw, y: TILE_H },
-      { x: TILE_W, y: hh },
-      { x: TILE_W, y: hh + WALL_H },
-      { x: hw, y: TILE_H + WALL_H },
-    ].map((p) => new Phaser.Math.Vector2(p.x, p.y)),
-    true,
+      [hw, TILE_H],
+      [TILE_W, hh],
+      [TILE_W, hh + WALL_H],
+      [hw, TILE_H + WALL_H],
+    ],
+    hex(C.wallRight),
   );
-  // Tapa
   diamond(g, 0, 0, hex(C.wallTop));
   g.lineStyle(1, hex(C.outline));
   g.lineBetween(hw, TILE_H, hw, TILE_H + WALL_H);
@@ -81,7 +91,7 @@ function cubeTexture(scene: Phaser.Scene): void {
 }
 
 function capsuleTexture(scene: Phaser.Scene, key: string, fill: string, highlight: string): void {
-  const { w, h } = SURVIVOR_SIZE;
+  const { w, h } = ACTOR_SIZE;
   const g = scene.make.graphics({}, false);
   g.fillStyle(hex(C.outline));
   g.fillRoundedRect(0, 0, w, h, w / 2);
@@ -97,6 +107,9 @@ export function createPlaceholderTextures(scene: Phaser.Scene): void {
   floorTexture(scene, TEX.street, C.street, C.streetLine);
   floorTexture(scene, TEX.sidewalk, C.sidewalk, C.outline);
   floorTexture(scene, TEX.grass, C.grass, C.outline);
+  floorTexture(scene, TEX.floor, C.floor, C.outline);
+  floorTexture(scene, TEX.door, C.door, C.outline);
   cubeTexture(scene);
   capsuleTexture(scene, TEX.survivor, C.survivor, C.survivorHighlight);
+  capsuleTexture(scene, TEX.zombie, C.zombie, C.zombieHighlight);
 }

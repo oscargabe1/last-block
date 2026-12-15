@@ -8,6 +8,8 @@ const FLOOR_TEXTURE: Record<Exclude<TileKind, 'wall'>, string> = {
   street: TEX.street,
   sidewalk: TEX.sidewalk,
   grass: TEX.grass,
+  floor: TEX.floor,
+  door: TEX.door,
 };
 
 /** Dibuja la grilla con placeholders: rombos de piso y un cubo por tile de muro. */
@@ -17,9 +19,9 @@ export function renderGrid(scene: Phaser.Scene, grid: Grid): void {
       const kind = grid.get(x, y);
       const p = tileToScreen(x, y);
       if (kind === 'wall') {
-        // Bajo el muro también va piso (banqueta) para que no quede hueco al desvanecer en M3.
+        // Bajo el muro también va piso para que no quede hueco al desvanecer en M3.
         scene.add
-          .image(p.x, p.y, TEX.sidewalk)
+          .image(p.x, p.y, grid.buildingAt(x, y) >= 0 ? TEX.floor : TEX.sidewalk)
           .setDepth(renderConfig.floorDepth)
           .setVertexRoundMode('fullAuto');
         scene.add

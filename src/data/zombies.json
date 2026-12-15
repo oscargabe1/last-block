@@ -1,0 +1,21 @@
+{
+  "visionConeDeg": 120,
+  "visionRange": 4,
+  "visionRangeLit": 7,
+  "memorySeconds": 4,
+  "speedFactor": 0.55,
+  "wanderSpeedFactor": 0.6,
+  "wanderRadius": 6,
+  "wanderIdleMinSeconds": 1,
+  "wanderIdleMaxSeconds": 4,
+  "investigateLingerSeconds": 2,
+  "lungeTriggerDistance": 1.5,
+  "lungeDistance": 1,
+  "lungeSpeed": 5,
+  "lungeCooldownSeconds": 2,
+  "moanRadius": 5,
+  "moanIntervalSeconds": 3,
+  "chaseRepathSeconds": 0.5,
+  "separationDistance": 0.45,
+  "hitboxRadius": 0.3
+}

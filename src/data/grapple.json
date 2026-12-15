@@ -1,0 +1,15 @@
+{
+  "contactDistance": 0.6,
+  "baseDurationSeconds": 3.0,
+  "durationPerStrengthAbove5": -0.15,
+  "minDurationSeconds": 0.5,
+  "knockdownSeconds": 1.5,
+  "pushDistance": 1,
+  "finisherMinStrength": 7,
+  "woundBaseSeconds": 2.0,
+  "woundPerStrengthAbove5": -0.2,
+  "woundSpeedPenalty": 0.4,
+  "graceSeconds": 0.5,
+  "noiseRadius": 5,
+  "noiseIntervalSeconds": 1
+}

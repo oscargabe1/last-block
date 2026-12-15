@@ -1,0 +1,52 @@
+{
+  "character": {
+    "id": "brooks",
+    "name": "Brooks",
+    "stats": {
+      "aim": 6,
+      "strength": 6,
+      "speed": 6,
+      "stealth": 5,
+      "perception": 7,
+      "stamina": 5
+    },
+    "hasMeleeWeapon": false
+  },
+  "movement": {
+    "walkBase": 1.5,
+    "walkPerSpeedPoint": 0.15,
+    "runMultiplier": 1.8
+  },
+  "stamina": {
+    "sprintBaseSeconds": 2,
+    "sprintPerStaminaPoint": 1,
+    "recoverBaseSeconds": 12,
+    "recoverPerStaminaPoint": -1,
+    "minStaminaToStartRun": 0.2
+  },
+  "perception": {
+    "visionBase": 2,
+    "visionPerPerceptionPoint": 1,
+    "flashlightHalfAngleDeg": 30,
+    "flashlightRange": 7
+  },
+  "noise": {
+    "walkMaxRadius": 2,
+    "runRadius": 4,
+    "emitIntervalSeconds": 0.5
+  },
+  "simpleAi": {
+    "fleeTriggerDistance": 5,
+    "fleeSafeDistance": 8,
+    "fleeCalmSeconds": 2,
+    "fleeCandidates": 32,
+    "fleeDirectionWeight": 1,
+    "fleeMinDistance": 6,
+    "fleeMaxDistance": 12,
+    "exploreLingerSeconds": 3,
+    "zombieAvoidRadius": 2,
+    "zombieAvoidCost": 8,
+    "repathSeconds": 0.5
+  },
+  "hitboxRadius": 0.3
+}

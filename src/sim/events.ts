@@ -1,9 +1,34 @@
-/**
- * Bus de eventos de la simulación. El render (log, sonidos, puntaje) se suscribe;
- * la simulación solo emite. Los eventos concretos se agregan a SimEventMap desde M1.
- */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface SimEventMap {}
+import type { Vec } from './math';
+
+export type NoiseKind = 'walk' | 'run' | 'grapple' | 'moan';
+
+export interface Noise {
+  pos: Vec;
+  radius: number;
+  kind: NoiseKind;
+  /** Id del zombie que lo emitió (gemido) o null si viene del personaje. */
+  sourceId: number | null;
+}
+
+export type SurvivorAction = 'explore' | 'flee';
+export type MatchResult = 'survived' | 'died';
+
+/** Eventos que emite la simulación; el render (log, sonido, puntaje) se suscribe. */
+export interface SimEventMap {
+  noise: Noise;
+  zombieSpawned: { id: number; pos: Vec; wave: number | null };
+  waveSpawned: { wave: number; count: number };
+  zombieSawSurvivor: { id: number };
+  zombieLostSurvivor: { id: number };
+  survivorDecision: { action: SurvivorAction; reason: string };
+  houseEntered: { houseId: number; first: boolean };
+  houseExplored: { houseId: number };
+  grappleStarted: { zombieId: number; duration: number };
+  grappleEnded: { zombieId: number; finished: boolean; woundSeconds: number };
+  zombieKilled: { id: number; cause: 'finisher' };
+  survivorDied: { zombieId: number; time: number };
+  matchEnded: { result: MatchResult; time: number };
+}
 
 type Handler<T> = (payload: T) => void;
 

@@ -1,0 +1,11 @@
+{
+  "minDistanceFromSurvivor": 8,
+  "streetFraction": 0.7,
+  "waveIntervalSeconds": 30,
+  "defaultDensity": "medium",
+  "densities": {
+    "low": { "initial": 12, "waveBase": 1, "waveIncrement": 1, "maxAlive": 40 },
+    "medium": { "initial": 20, "waveBase": 2, "waveIncrement": 2, "maxAlive": 70 },
+    "high": { "initial": 30, "waveBase": 3, "waveIncrement": 3, "maxAlive": 110 }
+  }
+}

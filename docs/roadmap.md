@@ -30,19 +30,27 @@ Cada milestone incluye un prompt listo para pegar en Claude Code.
 
 ## M1 · Simulación mínima
 
-- [ ] `src/sim/World.ts`: estado del mundo, tick de paso fijo a 20 Hz, RNG con semilla.
-- [ ] Grilla con colisión, A* (con costo extra cerca de zombies) y línea de visión (bloqueada por muros).
-- [ ] Personaje con una IA simple temporal: explora casas y huye si ve zombies cerca.
-- [ ] Zombies: deambular → investigar ruido → perseguir → forcejear, con los valores de percepción de la spec.
-- [ ] Sistema de ruido (eventos con radio) y contagio por gemido.
-- [ ] Forcejeo completo: duración según Fuerza, segundo contacto = muerte, empujón y derribo, herida (−40% velocidad), ventana de gracia.
-- [ ] Spawn inicial (calle/casas, nunca a menos de 8 tiles) y oleadas cada 30 s con límite de zombies vivos.
-- [ ] Timer de 5:00 y fin de partida (sobrevive / muere); música sincronizada que arranca con un botón "Comenzar".
-- [ ] Render de la simulación con placeholders (personaje = cápsula azul, zombie = cápsula verde) e interpolación entre ticks.
-- [ ] Overlay de debug F3: conos de visión, rutas, estado de cada zombie, radios de ruido.
-- [ ] Tests de forcejeo, A*, línea de visión y spawn.
+- [x] `src/sim/World.ts`: estado del mundo, tick de paso fijo a 20 Hz, RNG con semilla.
+- [x] Grilla con colisión, A* (con costo extra cerca de zombies) y línea de visión (bloqueada por muros).
+- [x] Personaje con una IA simple temporal: explora casas y huye si ve zombies cerca.
+- [x] Zombies: deambular → investigar ruido → perseguir → forcejear, con los valores de percepción de la spec.
+- [x] Sistema de ruido (eventos con radio) y contagio por gemido.
+- [x] Forcejeo completo: duración según Fuerza, segundo contacto = muerte, empujón y derribo, herida (−40% velocidad), ventana de gracia.
+- [x] Spawn inicial (calle/casas, nunca a menos de 8 tiles) y oleadas cada 30 s con límite de zombies vivos.
+- [x] Timer de 5:00 y fin de partida (sobrevive / muere); música sincronizada que arranca con un botón "Comenzar".
+- [x] Render de la simulación con placeholders (personaje = cápsula azul, zombie = cápsula verde) e interpolación entre ticks.
+- [x] Overlay de debug F3: conos de visión, rutas, estado de cada zombie, radios de ruido.
+- [x] Tests de forcejeo, A*, línea de visión y spawn.
 
-**Gate:** una partida completa de 5 minutos corre sola con placeholders y puede terminar en supervivencia o muerte.
+**Gate:** una partida completa de 5 minutos corre sola con placeholders y puede terminar en supervivencia o muerte. ✅
+
+**Notas / pendientes M1:**
+- Decisiones tomadas (no estaban en la spec): velocidad de caminar = 1.5 + 0.15·Velocidad tiles/s (correr ×1.8); 20 zombies iniciales y oleadas 2, 4, 6… en densidad media (baja 12 / 1, 2, 3…; alta 30 / 3, 6, 9…); casas huecas con huecos de puerta (puertas, ventanas y barricadas reales en M3); personaje fijo Brooks sin combate.
+- Otros valores inventados, todos en `src/data/`: visión del personaje 2 + Percepción (360°, temporal), linterna 60°/7 tiles, ruido al caminar 2·(10−Sigilo)/9, sprint 2 + Aguante s, hitbox de contacto 0.6 tiles, lunge 5 tiles/s con 2 s de cooldown, gemido cada 3 s.
+- La ventana de gracia de 0.5 s aplica solo al mismo zombie (literal de la spec); como el derribo dura 1.5 s, en la práctica no tiene efecto. Revisar si debe proteger contra cualquier zombie.
+- Las oleadas van hacia un punto al azar de la cuadra; dirigirlas al último refugio es de M2.
+- Con la IA temporal (sin combate) Brooks sobrevive ~18% en densidad media, ~70% en baja y 0% en alta (40 semillas).
+- Extras pequeños: Espacio centra/sigue al personaje, R reintenta con la misma semilla, N usa una semilla nueva, `?seed=` y `?density=` en la URL.
 
 **Prompt:**
 

@@ -1,3 +1,4 @@
+import type { Vec } from '../math';
 import { Grid } from './Grid';
 
 export interface RectDef {
@@ -7,19 +8,39 @@ export interface RectDef {
   h: number;
 }
 
+export interface HouseDef extends RectDef {
+  id: number;
+  doors: Vec[];
+  innerWalls: RectDef[];
+}
+
 export interface TestMapDef {
   width: number;
   height: number;
   streetWidth: number;
   sidewalkWidth: number;
-  houses: RectDef[];
+  houses: HouseDef[];
+}
+
+export interface House {
+  id: number;
+  rect: RectDef;
+  doors: Vec[];
+  /** Tiles de piso interior caminables. */
+  interior: Vec[];
+}
+
+export interface GameMap {
+  grid: Grid;
+  houses: House[];
 }
 
 /**
- * Mapa de prueba de M0: calles en los cuatro lados, banqueta, la manzana central de pasto
- * y casas como bloques sólidos de muro. Se reemplaza por el mapa de Tiled en M3.
+ * Mapa de prueba (M0–M2): calles en los cuatro lados, banqueta, pasto en la manzana y casas
+ * huecas con muros perimetrales, huecos de puerta y algún muro interior.
+ * Se reemplaza por el mapa de Tiled en M3.
  */
-export function buildTestMap(def: TestMapDef): Grid {
+export function buildTestMap(def: TestMapDef): GameMap {
   const grid = new Grid(def.width, def.height, 'grass');
   const sidewalkEdge = def.streetWidth + def.sidewalkWidth;
 
@@ -31,13 +52,34 @@ export function buildTestMap(def: TestMapDef): Grid {
     }
   }
 
-  for (const house of def.houses) {
-    for (let y = house.y; y < house.y + house.h; y++) {
-      for (let x = house.x; x < house.x + house.w; x++) {
-        grid.set(x, y, 'wall');
+  const houses: House[] = def.houses.map((h) => {
+    for (let y = h.y; y < h.y + h.h; y++) {
+      for (let x = h.x; x < h.x + h.w; x++) {
+        const edge = x === h.x || y === h.y || x === h.x + h.w - 1 || y === h.y + h.h - 1;
+        grid.set(x, y, edge ? 'wall' : 'floor');
+        grid.setBuilding(x, y, h.id);
       }
     }
-  }
+    for (const w of h.innerWalls) {
+      for (let y = w.y; y < w.y + w.h; y++) {
+        for (let x = w.x; x < w.x + w.w; x++) grid.set(x, y, 'wall');
+      }
+    }
+    for (const d of h.doors) grid.set(d.x, d.y, 'door');
 
-  return grid;
+    const interior: Vec[] = [];
+    for (let y = h.y + 1; y < h.y + h.h - 1; y++) {
+      for (let x = h.x + 1; x < h.x + h.w - 1; x++) {
+        if (grid.get(x, y) === 'floor') interior.push({ x, y });
+      }
+    }
+    return {
+      id: h.id,
+      rect: { x: h.x, y: h.y, w: h.w, h: h.h },
+      doors: h.doors.map((d) => ({ ...d })),
+      interior,
+    };
+  });
+
+  return { grid, houses };
 }
