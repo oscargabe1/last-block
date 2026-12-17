@@ -1,0 +1,21 @@
+{
+  "sounds": [
+    "pistol",
+    "silenced",
+    "rifle",
+    "shotgun",
+    "melee",
+    "moan",
+    "moan2",
+    "grapple",
+    "doorOpen",
+    "doorBang",
+    "windowBreak",
+    "hammer",
+    "carAlarm",
+    "pickup",
+    "death",
+    "miracle",
+    "click"
+  ]
+}

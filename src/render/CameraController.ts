@@ -34,15 +34,23 @@ export class CameraController {
     scene.input.on(
       Phaser.Input.Events.POINTER_WHEEL,
       (_p: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => {
-        if (dy === 0) return;
-        this.zoomIndex = Phaser.Math.Clamp(
-          this.zoomIndex + (dy < 0 ? 1 : -1),
-          0,
-          levels.length - 1,
-        );
-        this.applyZoom();
+        if (dy !== 0) this.zoomStep(dy < 0 ? 1 : -1);
       },
     );
+  }
+
+  /** Zoom en pasos enteros (1×, 2×, 3×). */
+  zoomStep(dir: 1 | -1): void {
+    this.zoomIndex = Phaser.Math.Clamp(this.zoomIndex + dir, 0, cameraConfig.zoomLevels.length - 1);
+    this.applyZoom();
+  }
+
+  /** Arrastre (táctil o mouse): mueve la cámara en píxeles de pantalla. */
+  panBy(dxScreen: number, dyScreen: number): void {
+    this.velocity.set(0, 0);
+    const x = this.cam.clampX(this.cam.scrollX - dxScreen / this.cam.zoom);
+    const y = this.cam.clampY(this.cam.scrollY - dyScreen / this.cam.zoom);
+    this.cam.setScroll(x, y);
   }
 
   get zoom(): number {

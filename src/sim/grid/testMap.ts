@@ -65,6 +65,8 @@ export interface GameMap {
   carSlots?: CarSlot[];
   /** Inicios posibles del personaje. */
   spawnPoints?: Vec[];
+  /** Centros de los autos (para el milagro Alarma de auto). */
+  cars?: Vec[];
 }
 
 /**

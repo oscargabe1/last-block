@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import audioConfig from '../data/audio.json';
-import { FONT, MAP_KEY, MAP_PATH, SHEETS } from '../render/assets';
+import { FONT, MAP_KEY, MAP_PATH, SFX, SHEETS } from '../render/assets';
 import { createLightTextures } from '../render/Lighting';
 import { createSheetAnims, preloadSheets } from '../render/sprites';
 
@@ -26,6 +26,7 @@ export class BootScene extends Phaser.Scene {
     this.load.json(MAP_KEY, MAP_PATH);
     this.load.bitmapFont(FONT, `assets/sprites/${FONT}.png`, `assets/sprites/${FONT}.xml`);
     preloadSheets(this, SHEETS);
+    for (const k of SFX) this.load.audio(`sfx-${k}`, `assets/audio/sfx/${k}.wav`);
   }
 
   create(): void {

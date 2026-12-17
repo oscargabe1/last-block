@@ -11,6 +11,12 @@ import { updateObstacles } from './rules/obstacles';
 import { applyVariations, type SlotCar } from './rules/variations';
 import { checkContacts, updateGrapple } from './rules/grapple';
 import { updateThrown, type ThrownItem } from './rules/items';
+import {
+  createInterventionState,
+  updateInterventions,
+  type Command,
+  type InterventionState,
+} from './rules/interventions';
 import { createLootPoints, type LootPoint } from './rules/loot';
 import { deliverNoises } from './rules/noise';
 import { createRefugeState, updateRefuge, type RefugeState } from './rules/refuge';
@@ -63,6 +69,10 @@ export class World {
   readonly lights: LightSource[];
   /** Autos puestos por la semilla en lugares opcionales. */
   readonly slotCars: SlotCar[];
+  /** Centros de todos los autos (fijos y de la semilla). */
+  readonly cars: Vec[];
+  /** Posturas, milagros e Influencia del jugador. */
+  readonly interventions: InterventionState = createInterventionState();
   /** Señal del jugador (milagro de M4). */
   signal: Vec | null = null;
   tick = 0;
@@ -84,6 +94,7 @@ export class World {
     this.lights = map.lights ?? [];
     this.noSpawns = options.noSpawns ?? false;
     this.slotCars = applyVariations(this, map.carSlots ?? []);
+    this.cars = [...(map.cars ?? []), ...this.slotCars.map((c) => ({ ...c.slot.center }))];
 
     const start = options.survivorStart ?? this.pickSurvivorStart(map.spawnPoints ?? []);
     this.survivor = new Survivor(this.config, start);
@@ -132,6 +143,11 @@ export class World {
     this.events.emit('noise', noise);
   }
 
+  /** Encola una intervención del jugador; se aplica al inicio del siguiente tick. */
+  command(cmd: Command): void {
+    this.interventions.commands.push(cmd);
+  }
+
   end(result: MatchResult): void {
     if (this.outcome) return;
     this.outcome = { result, time: this.time };
@@ -146,6 +162,9 @@ export class World {
     const s = this.survivor;
     s.prev = { ...s.pos };
     for (const z of this.zombies) z.prev = { ...z.pos };
+
+    // 0. Intervenciones del jugador (posturas, milagros) e Influencia.
+    updateInterventions(this, dt);
 
     // 1. Personaje: decide cada 0.25 s y ejecuta su acción cada tick.
     preUpdateSurvivor(this, dt);

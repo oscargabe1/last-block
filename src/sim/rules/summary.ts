@@ -58,7 +58,7 @@ export function matchSummary(world: World): MatchSummary {
     shots: st.shots,
     hits: st.hits,
     headshots: st.headshots,
-    miraclesUsed: 0,
+    miraclesUsed: world.interventions.miraclesUsed,
     breakdown: ORDER.flatMap((category) => {
       const b = world.score.breakdown[category];
       return b ? [{ category, ...b }] : [];

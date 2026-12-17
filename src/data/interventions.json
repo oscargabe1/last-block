@@ -1,0 +1,67 @@
+{
+  "comment": "Posturas y milagros (spec: Intervenciones durante la partida). Los pesos de postura multiplican el puntaje de cada acción.",
+  "postureCooldownSeconds": 10,
+  "postures": {
+    "stealth": {
+      "name": "Sigilo",
+      "key": "1",
+      "weights": {
+        "hide": 1.8,
+        "melee": 1.6,
+        "shoot": 0.35,
+        "flee": 1.0,
+        "explore": 0.8,
+        "loot": 0.9
+      },
+      "noRunExceptFlee": true
+    },
+    "combat": {
+      "name": "Combate",
+      "key": "2",
+      "weights": {
+        "shoot": 1.9,
+        "melee": 1.4,
+        "flee": 0.6,
+        "hide": 0.3,
+        "loot": 0.6,
+        "explore": 0.7
+      }
+    },
+    "flee": {
+      "name": "Huir",
+      "key": "3",
+      "weights": {
+        "flee": 2.5,
+        "loot": 0.15,
+        "explore": 0.4,
+        "shoot": 0.5,
+        "melee": 0.5,
+        "barricade": 0.3
+      },
+      "fleeTriggerBonus": 4
+    },
+    "refuge": {
+      "name": "Refugio",
+      "key": "4",
+      "weights": { "barricade": 2.5, "explore": 1.6, "loot": 0.5, "flee": 0.9 },
+      "seekNearestHouse": true
+    }
+  },
+  "obedience": { "default": 1, "nervous": 0.6, "impulsive": 0.6 },
+  "influence": { "start": 3, "regenSeconds": 60, "max": 5 },
+  "miracles": {
+    "signal": { "name": "Señal", "cost": 0, "durationSeconds": 25 },
+    "carAlarm": {
+      "name": "Alarma de auto",
+      "cost": 1,
+      "durationSeconds": 8,
+      "radius": 12,
+      "pulseSeconds": 1,
+      "pickRadius": 2.5
+    },
+    "supplies": { "name": "Suministros", "cost": 2, "minDistance": 2, "maxDistance": 4 },
+    "push": { "name": "Empujón", "cost": 2 },
+    "fog": { "name": "Niebla", "cost": 3, "durationSeconds": 15, "visionFactor": 0.5 }
+  },
+  "order": ["signal", "carAlarm", "supplies", "push", "fog"]
+}

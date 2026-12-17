@@ -212,6 +212,10 @@ export function parseTiledMap(json: TiledMapJson): { map: GameMap; visual: MapVi
     }
   }
 
+  const cars = visual.objects
+    .filter((o) => o.kind === 'car' || o.kind === 'fireCar')
+    .map((o) => ({ ...o.center }));
+
   // Techos.
   for (const l of layers) {
     const bid = prop(l.properties, 'buildingId');
@@ -267,5 +271,5 @@ export function parseTiledMap(json: TiledMapJson): { map: GameMap; visual: MapVi
       }
     }
   }
-  return { map: { grid, houses, lights, carSlots, spawnPoints }, visual };
+  return { map: { grid, houses, lights, carSlots, spawnPoints, cars }, visual };
 }

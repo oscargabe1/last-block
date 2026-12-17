@@ -1,5 +1,10 @@
 {
   "musicKey": "theme",
   "musicPath": "assets/audio/last-block-theme.mp3",
-  "musicVolume": 0.7
+  "musicVolume": 0.7,
+  "sfxVolume": 0.6,
+  "sfxMaxDistance": 22,
+  "moanMinIntervalSeconds": 0.35,
+  "deathFadeMs": 1000,
+  "speedFadeMs": 300
 }

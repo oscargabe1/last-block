@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "sprites": "tsx scripts/build-sprites.ts",
     "map": "tsx scripts/build-map.ts",
-    "assets": "npm run sprites && npm run map"
+    "assets": "npm run sprites && npm run map && npm run sfx",
+    "sfx": "tsx scripts/build-sfx.ts"
   },
   "dependencies": {
     "phaser": "^4.3.0"

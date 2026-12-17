@@ -11,7 +11,11 @@
     "hide-0",
     "reload-0",
     "rest-0",
-    "signal-0"
+    "signal-0",
+    "m-carAlarm-0",
+    "m-supplies-0",
+    "m-push-0",
+    "m-fog-0"
   ],
   "anims": [
     {
@@ -66,6 +70,30 @@
       "key": "icons-signal",
       "start": 8,
       "end": 8,
+      "fps": 1
+    },
+    {
+      "key": "icons-m-carAlarm",
+      "start": 9,
+      "end": 9,
+      "fps": 1
+    },
+    {
+      "key": "icons-m-supplies",
+      "start": 10,
+      "end": 10,
+      "fps": 1
+    },
+    {
+      "key": "icons-m-push",
+      "start": 11,
+      "end": 11,
+      "fps": 1
+    },
+    {
+      "key": "icons-m-fog",
+      "start": 12,
+      "end": 12,
       "fps": 1
     }
   ]

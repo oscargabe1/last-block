@@ -1,3 +1,4 @@
+import interventionsData from '../data/interventions.json';
 import { ITEMS } from '../sim/config';
 import type { SimEventMap } from '../sim/events';
 
@@ -11,6 +12,16 @@ type Narrate = {
   [K in keyof SimEventMap]?: (w: NarratorWorld, e: SimEventMap[K]) => string | null;
 };
 
+const POSTURE_NAMES: Record<string, string> = Object.fromEntries(
+  Object.entries(interventionsData.postures).map(([k, v]) => [k, v.name]),
+);
+const MIRACLE_LINES: Record<string, string> = {
+  signal: 'Una señal marca el camino',
+  carAlarm: '¡Suena la alarma de un auto!',
+  supplies: 'Caen suministros cerca',
+  push: 'Un empujón milagroso lo libera',
+  fog: 'Una niebla espesa cubre la cuadra',
+};
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const itemName = (id: string) => ITEMS.find((i) => i.id === id)?.name ?? id;
 const place = (w: NarratorWorld, id: number | null) =>
@@ -76,6 +87,11 @@ const NARRATE: Narrate = {
       ? null
       : `Oleada ${e.wave}: ${plural(e.count, 'zombie', 'zombies')}` +
         (e.targetHouse !== null ? ` hacia ${w.houseName(e.targetHouse)}` : ''),
+  postureChanged: (w, e) =>
+    e.posture
+      ? `Postura: ${POSTURE_NAMES[e.posture] ?? e.posture} — ${w.survivor.character.name} cambia de plan`
+      : `${w.survivor.character.name} vuelve a sus directivas`,
+  miracleCast: (_w, e) => MIRACLE_LINES[e.miracle] ?? null,
   panicStarted: (w) => `${w.survivor.character.name} entra en pánico`,
   survivorDied: (w) => `${w.survivor.character.name} murió`,
   matchEnded: (w, e) =>

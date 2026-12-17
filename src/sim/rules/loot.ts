@@ -103,39 +103,59 @@ export function collectLoot(world: World, point: LootPoint): void {
   world.events.emit('lootCollected', { pointId: point.id, houseId: point.houseId, items, fumbled });
 }
 
-/** Radio policial de Brooks: una caja de munición o botiquín en la calle cerca de él. */
-export function callPoliceRadio(world: World): LootPoint | null {
+/** Deja una caja de munición o botiquín en un tile libre a minDist–maxDist del personaje. */
+export function placeCrate(
+  world: World,
+  minDist: number,
+  maxDist: number,
+  ammo: boolean,
+  streetOnly = false,
+): LootPoint | null {
   const s = world.survivor;
-  if (s.character.ability !== 'policeRadio' || s.radioUsed) return null;
-  const cfg = charactersData.abilities.policeRadio;
   const from = tileOf(s.pos);
   const candidates: Vec[] = [];
-  for (let y = from.y - cfg.crateMaxDistance; y <= from.y + cfg.crateMaxDistance; y++) {
-    for (let x = from.x - cfg.crateMaxDistance; x <= from.x + cfg.crateMaxDistance; x++) {
+  for (let y = from.y - maxDist; y <= from.y + maxDist; y++) {
+    for (let x = from.x - maxDist; x <= from.x + maxDist; x++) {
       const d = dist(from, { x, y });
-      if (d < cfg.crateMinDistance || d > cfg.crateMaxDistance) continue;
-      const kind = world.grid.inBounds(x, y) ? world.grid.get(x, y) : null;
-      if (kind === 'street' || kind === 'sidewalk') candidates.push({ x, y });
+      if (d < minDist || d > maxDist || !world.grid.isWalkable(x, y)) continue;
+      if (world.grid.structureAt(x, y) !== 'none') continue;
+      const kind = world.grid.get(x, y);
+      if (streetOnly && kind !== 'street' && kind !== 'sidewalk') continue;
+      candidates.push({ x, y });
     }
   }
   if (candidates.length === 0) return null;
-  s.radioUsed = true;
   const pos = world.rng.pick(candidates);
-  const needsAmmo = s.firearms.length > 0 && s.totalAmmo <= cfg.ammoThresholdRounds;
-  const contents: LootItem[] = needsAmmo
+  const contents: LootItem[] = ammo
     ? [{ item: 'ammo', rounds: (s.firearms[0]?.def.magazine ?? 10) * 2 }]
     : [{ item: 'medkit' }];
   const point: LootPoint = {
     id: world.loot.length,
     houseId: -1,
     pos,
-    kind: 'caja de refuerzo',
+    kind: 'caja de suministros',
     upstairs: false,
     looted: false,
     contents,
   };
   world.loot.push(point);
-  world.events.emit('radioCalled', { pos, contents: needsAmmo ? 'munición' : 'botiquín' });
+  return point;
+}
+
+/** Radio policial de Brooks: una caja de munición o botiquín en la calle cerca de él. */
+export function callPoliceRadio(world: World): LootPoint | null {
+  const s = world.survivor;
+  if (s.character.ability !== 'policeRadio' || s.radioUsed) return null;
+  const cfg = charactersData.abilities.policeRadio;
+  const needsAmmo = s.firearms.length > 0 && s.totalAmmo <= cfg.ammoThresholdRounds;
+  const point = placeCrate(world, cfg.crateMinDistance, cfg.crateMaxDistance, needsAmmo, true);
+  if (!point) return null;
+  s.radioUsed = true;
+  point.kind = 'caja de refuerzo';
+  world.events.emit('radioCalled', {
+    pos: point.pos,
+    contents: needsAmmo ? 'munición' : 'botiquín',
+  });
   return point;
 }
 

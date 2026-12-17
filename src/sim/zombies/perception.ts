@@ -2,6 +2,7 @@ import survivorData from '../../data/survivor.json';
 import zombieData from '../../data/zombies.json';
 import { hasLineOfSight } from '../grid/los';
 import { angleDiff, angleTo, degToRad, dist } from '../math';
+import { zombieVisionFactor } from '../rules/interventions';
 import type { World } from '../World';
 import type { Zombie } from './Zombie';
 
@@ -28,7 +29,8 @@ export function isUnderLight(world: World, p: { x: number; y: number }): boolean
 
 /** Rango de visión actual del zombie hacia el personaje (4 tiles, 7 si está iluminado). */
 export function zombieVisionRange(world: World, z: Zombie): number {
-  return isLitFor(world, z) ? zombieData.visionRangeLit : zombieData.visionRange;
+  const base = isLitFor(world, z) ? zombieData.visionRangeLit : zombieData.visionRange;
+  return base * zombieVisionFactor(world);
 }
 
 /** Cono de 120°, rango 4/7 y línea de visión. */

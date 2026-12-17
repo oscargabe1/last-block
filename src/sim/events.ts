@@ -74,6 +74,8 @@ export interface SimEventMap {
   windowBroken: { houseId: number; pos: Vec };
   trailStarted: { houseId: number };
   panicStarted: Record<string, never>;
+  postureChanged: { posture: string | null };
+  miracleCast: { miracle: string; pos: Vec | null };
   scoreAwarded: { category: ScoreCategory; points: number; multiplier: number };
   survivorDied: { zombieId: number; time: number };
   matchEnded: { result: MatchResult; time: number };

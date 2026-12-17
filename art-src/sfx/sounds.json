@@ -1,0 +1,306 @@
+{
+  "comment": "Recetas de efectos de sonido. Cada sonido suma capas; npm run sfx los convierte en WAV (22050 Hz, 16 bits, mono). Capas: noise (ruido blanco filtrado) o tone (sine/square/saw/triangle) con barrido de frecuencia, vibrato, envolvente ADSR (segundos) y volumen.",
+  "sampleRate": 22050,
+  "sounds": {
+    "pistol": {
+      "duration": 0.32,
+      "layers": [
+        { "type": "noise", "gain": 0.9, "attack": 0.002, "decay": 0.16, "cutoff": [6000, 900] },
+        {
+          "type": "tone",
+          "wave": "sine",
+          "gain": 0.7,
+          "freq": [140, 50],
+          "attack": 0.002,
+          "decay": 0.2
+        }
+      ]
+    },
+    "silenced": {
+      "duration": 0.14,
+      "layers": [
+        { "type": "noise", "gain": 0.45, "attack": 0.002, "decay": 0.07, "cutoff": [2500, 600] },
+        {
+          "type": "tone",
+          "wave": "sine",
+          "gain": 0.35,
+          "freq": [260, 120],
+          "attack": 0.002,
+          "decay": 0.06
+        }
+      ]
+    },
+    "rifle": {
+      "duration": 0.22,
+      "layers": [
+        { "type": "noise", "gain": 0.9, "attack": 0.001, "decay": 0.1, "cutoff": [8000, 1500] },
+        {
+          "type": "tone",
+          "wave": "square",
+          "gain": 0.25,
+          "freq": [180, 70],
+          "attack": 0.001,
+          "decay": 0.08
+        }
+      ]
+    },
+    "shotgun": {
+      "duration": 0.6,
+      "layers": [
+        { "type": "noise", "gain": 1.0, "attack": 0.002, "decay": 0.35, "cutoff": [5000, 400] },
+        {
+          "type": "tone",
+          "wave": "sine",
+          "gain": 0.8,
+          "freq": [90, 35],
+          "attack": 0.002,
+          "decay": 0.4
+        }
+      ]
+    },
+    "melee": {
+      "duration": 0.2,
+      "layers": [
+        {
+          "type": "tone",
+          "wave": "sine",
+          "gain": 0.8,
+          "freq": [170, 60],
+          "attack": 0.002,
+          "decay": 0.14
+        },
+        { "type": "noise", "gain": 0.4, "attack": 0.001, "decay": 0.03, "cutoff": [3000, 800] }
+      ]
+    },
+    "moan": {
+      "duration": 1.1,
+      "layers": [
+        {
+          "type": "tone",
+          "wave": "saw",
+          "gain": 0.45,
+          "freq": [118, 86],
+          "vibrato": [5, 6],
+          "attack": 0.15,
+          "decay": 0.5,
+          "sustain": 0.6,
+          "release": 0.4,
+          "cutoff": [700, 500]
+        },
+        { "type": "noise", "gain": 0.15, "attack": 0.2, "decay": 0.8, "cutoff": [900, 400] }
+      ]
+    },
+    "moan2": {
+      "duration": 0.9,
+      "layers": [
+        {
+          "type": "tone",
+          "wave": "saw",
+          "gain": 0.45,
+          "freq": [96, 128],
+          "vibrato": [7, 4],
+          "attack": 0.1,
+          "decay": 0.4,
+          "sustain": 0.5,
+          "release": 0.35,
+          "cutoff": [650, 450]
+        },
+        { "type": "noise", "gain": 0.12, "attack": 0.1, "decay": 0.7, "cutoff": [800, 300] }
+      ]
+    },
+    "grapple": {
+      "duration": 0.7,
+      "layers": [
+        {
+          "type": "noise",
+          "gain": 0.6,
+          "attack": 0.01,
+          "decay": 0.6,
+          "cutoff": [1500, 500],
+          "tremolo": [14, 0.8]
+        },
+        {
+          "type": "tone",
+          "wave": "saw",
+          "gain": 0.3,
+          "freq": [150, 110],
+          "vibrato": [9, 10],
+          "attack": 0.05,
+          "decay": 0.6,
+          "cutoff": [900, 600]
+        }
+      ]
+    },
+    "doorOpen": {
+      "duration": 0.55,
+      "layers": [
+        {
+          "type": "tone",
+          "wave": "saw",
+          "gain": 0.25,
+          "freq": [420, 640],
+          "vibrato": [23, 40],
+          "attack": 0.02,
+          "decay": 0.5,
+          "cutoff": [2500, 1500]
+        }
+      ]
+    },
+    "doorBang": {
+      "duration": 0.4,
+      "layers": [
+        {
+          "type": "tone",
+          "wave": "sine",
+          "gain": 0.9,
+          "freq": [110, 45],
+          "attack": 0.002,
+          "decay": 0.3
+        },
+        { "type": "noise", "gain": 0.5, "attack": 0.001, "decay": 0.12, "cutoff": [1800, 300] }
+      ]
+    },
+    "windowBreak": {
+      "duration": 0.8,
+      "layers": [
+        { "type": "noise", "gain": 0.8, "attack": 0.001, "decay": 0.25, "cutoff": [9000, 3000] },
+        {
+          "type": "tone",
+          "wave": "sine",
+          "gain": 0.25,
+          "freq": [3200, 2600],
+          "attack": 0.05,
+          "decay": 0.6,
+          "tremolo": [31, 1]
+        },
+        {
+          "type": "tone",
+          "wave": "sine",
+          "gain": 0.2,
+          "freq": [4100, 3900],
+          "attack": 0.12,
+          "decay": 0.5,
+          "tremolo": [23, 1]
+        }
+      ]
+    },
+    "hammer": {
+      "duration": 0.75,
+      "layers": [
+        {
+          "type": "tone",
+          "wave": "sine",
+          "gain": 0.8,
+          "freq": [220, 90],
+          "attack": 0.001,
+          "decay": 0.08,
+          "repeat": 0.25
+        },
+        {
+          "type": "noise",
+          "gain": 0.3,
+          "attack": 0.001,
+          "decay": 0.03,
+          "cutoff": [4000, 1000],
+          "repeat": 0.25
+        }
+      ]
+    },
+    "carAlarm": {
+      "duration": 1.0,
+      "layers": [
+        {
+          "type": "tone",
+          "wave": "square",
+          "gain": 0.3,
+          "freq": [900, 900],
+          "attack": 0.01,
+          "decay": 0.2,
+          "sustain": 1,
+          "release": 0.05,
+          "trill": [700, 4]
+        }
+      ]
+    },
+    "pickup": {
+      "duration": 0.25,
+      "layers": [
+        {
+          "type": "tone",
+          "wave": "square",
+          "gain": 0.25,
+          "freq": [660, 660],
+          "attack": 0.002,
+          "decay": 0.08
+        },
+        {
+          "type": "tone",
+          "wave": "square",
+          "gain": 0.25,
+          "freq": [990, 990],
+          "attack": 0.002,
+          "decay": 0.12,
+          "delay": 0.08
+        }
+      ]
+    },
+    "death": {
+      "duration": 1.4,
+      "layers": [
+        {
+          "type": "tone",
+          "wave": "triangle",
+          "gain": 0.6,
+          "freq": [220, 45],
+          "attack": 0.01,
+          "decay": 1.2
+        },
+        { "type": "noise", "gain": 0.25, "attack": 0.01, "decay": 0.9, "cutoff": [1200, 200] }
+      ]
+    },
+    "miracle": {
+      "duration": 1.0,
+      "layers": [
+        {
+          "type": "tone",
+          "wave": "sine",
+          "gain": 0.3,
+          "freq": [523, 523],
+          "attack": 0.01,
+          "decay": 0.6
+        },
+        {
+          "type": "tone",
+          "wave": "sine",
+          "gain": 0.3,
+          "freq": [784, 784],
+          "attack": 0.01,
+          "decay": 0.6,
+          "delay": 0.1
+        },
+        {
+          "type": "tone",
+          "wave": "sine",
+          "gain": 0.3,
+          "freq": [1046, 1046],
+          "attack": 0.01,
+          "decay": 0.7,
+          "delay": 0.2
+        }
+      ]
+    },
+    "click": {
+      "duration": 0.08,
+      "layers": [
+        {
+          "type": "tone",
+          "wave": "square",
+          "gain": 0.2,
+          "freq": [880, 440],
+          "attack": 0.001,
+          "decay": 0.05
+        }
+      ]
+    }
+  }
+}

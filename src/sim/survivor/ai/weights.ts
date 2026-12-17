@@ -39,7 +39,4 @@ export function traitWeight(action: ActionId, s: Survivor, panic: boolean): numb
   return w;
 }
 
-/** w_postura: las posturas llegan en M4; por ahora neutras. */
-export function postureWeight(_action: ActionId): number {
-  return 1;
-}
+export { postureWeight } from '../../rules/interventions';

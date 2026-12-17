@@ -21,3 +21,25 @@ export const WALL = {
 } as const;
 export const OBJECT_ORIGIN = { x: 64 / 128, y: 88 / 112 };
 export const ACTOR_ORIGIN = { x: 0.5, y: 30 / 32 };
+
+/** Efectos de sonido generados por `npm run sfx` (art-src/sfx/sounds.json). */
+export const SFX = [
+  'pistol',
+  'silenced',
+  'rifle',
+  'shotgun',
+  'melee',
+  'moan',
+  'moan2',
+  'grapple',
+  'doorOpen',
+  'doorBang',
+  'windowBreak',
+  'hammer',
+  'carAlarm',
+  'pickup',
+  'death',
+  'miracle',
+  'click',
+] as const;
+export type SfxKey = (typeof SFX)[number];

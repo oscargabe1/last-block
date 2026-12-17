@@ -119,16 +119,25 @@ Cada milestone incluye un prompt listo para pegar en Claude Code.
 
 ## M4 · Intervenciones y pulido
 
-- [ ] Posturas (1–4) con cooldown de 10 s.
-- [ ] Milagros con Influencia (Señal, Alarma de auto, Suministros, Empujón, Niebla).
-- [ ] Modificadores de partida y su multiplicador de puntaje.
-- [ ] Efectos de sonido (disparos, gemidos, forcejeo, puertas) y fade de música al morir.
-- [ ] Indicador del personaje fuera de cuadro, pausa, velocidad 2×.
-- [ ] Controles táctiles: arrastrar cámara, pellizcar zoom, doble toque para centrar, botones de postura y milagro.
-- [ ] Balance con el overlay de debug.
-- [ ] Build de producción y publicación (itch.io o GitHub Pages, opcional).
+- [x] Posturas (1–4) con cooldown de 10 s.
+- [x] Milagros con Influencia (Señal, Alarma de auto, Suministros, Empujón, Niebla).
+- [x] Modificadores de partida y su multiplicador de puntaje.
+- [x] Efectos de sonido (disparos, gemidos, forcejeo, puertas) y fade de música al morir.
+- [x] Indicador del personaje fuera de cuadro, pausa, velocidad 2×.
+- [x] Controles táctiles: arrastrar cámara, pellizcar zoom, doble toque para centrar, botones de postura y milagro.
+- [x] Balance con el overlay de debug.
+- [x] Build de producción y publicación (itch.io o GitHub Pages, opcional).
 
-**Gate:** MVP terminado y jugable en escritorio y móvil.
+**Gate:** MVP terminado y jugable en escritorio y móvil. ✅ (escritorio verificado en el navegador; el táctil está implementado pero falta probarlo en un teléfono real)
+
+**Notas / pendientes M4:**
+- Las intervenciones entran a la simulación como comandos encolados que se aplican al inicio del siguiente tick: mismos comandos en el mismo tick = misma partida (con test).
+- Posturas: multiplican los pesos de la IA (`src/data/interventions.json`); repetir la postura activa la quita; Nervioso e Impulsivo obedecen al 60%. Refugio lleva a la casa más cercana con puerta y favorece Barricar; Huir amplía la distancia a la que huye.
+- Milagros: Señal (0, dura 25 s), Alarma de auto (1, clic cerca de un auto: 8 s, radio 12, distrae incluso a perseguidores que no lo ven), Suministros (2, caja de munición o botiquín según necesidad), Empujón (2, solo en forcejeo), Niebla (3, 15 s con la visión de los zombies a la mitad). Los que no necesitan objetivo se usan con clic en el mapa o con un segundo clic en su botón.
+- Sonidos: 17 efectos generados desde recetas (`art-src/sfx/sounds.json` → `npm run sfx`), con volumen por distancia y paneo. A 2× la música se apaga y al volver a 1× retoma en el tiempo exacto de la partida; al morir baja con fade de 1 s.
+- Táctil: arrastrar para mover la cámara, pellizcar para zoom en pasos enteros, doble toque para centrar, barra inferior tocable; el HUD usa escala 1 en pantallas de menos de 760 px.
+- Publicación: `.github/workflows/deploy.yml` publica en GitHub Pages en cada push a `main` (falta activar Pages en el repo).
+- Balance (20 semillas, densidad media, solo IA sin intervenciones): ~30% de supervivencia en promedio; Atrincherado es el más castigado (5–15%) por la presión contra el refugio. Seguir ajustando con F3 jugando con posturas y milagros.
 
 **Prompt:**
 
@@ -138,5 +147,5 @@ Cada milestone incluye un prompt listo para pegar en Claude Code.
 
 ## Pendientes de diseño
 
-- [ ] Valores de balance (tiempos, radios, puntos): se ajustan en M2.
+- [x] Valores de balance (tiempos, radios, puntos): primer ajuste hecho en M2–M4; seguir afinando con F3.
 - [ ] ¿Guardar un récord local de puntaje por personaje (localStorage)?

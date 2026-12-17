@@ -10,6 +10,7 @@ import { followPath, stepToward } from '../../movement';
 import { buildBarricade, barricadeMaterial, openDoors } from '../../rules/barricade';
 import { chooseFirearm, fireAt, meleeHit, reload } from '../../rules/combat';
 import { woundSpeedMultiplier } from '../../rules/grapple';
+import { postureFleeBonus } from '../../rules/interventions';
 import { maybeThrowDistraction } from '../../rules/items';
 import { collectLoot, knownLoot } from '../../rules/loot';
 import type { World } from '../../World';
@@ -130,6 +131,11 @@ const explore: ActionDef = {
   id: 'explore',
   score(ctx): Scored {
     const s = ctx.world.survivor;
+    if (ctx.world.interventions.posture === 'refuge') {
+      // Refugio: buscar la casa más cercana con puerta; adentro, quedarse.
+      const c = { refugio: s.building < 0 ? 1 : 0, seguridad: safety(ctx.nearestDist, 3) };
+      return { raw: C.explore.base * c.refugio * c.seguridad, c };
+    }
     const unexplored = ctx.world.houses.filter((h) => !s.enteredHouses.has(h.id));
     const c = {
       objetivo: unexplored.length > 0 ? 1 : C.explore.noUnexploredFactor,
@@ -142,6 +148,22 @@ const explore: ActionDef = {
   start(ctx) {
     const { world } = ctx;
     const s = world.survivor;
+    if (world.interventions.posture === 'refuge') {
+      const houses = [...world.houses]
+        .filter((h) => h.doors.length > 0 && h.interior.length > 0)
+        .sort(
+          (a, b) => dist(s.pos, houseCenter(world, a.id)) - dist(s.pos, houseCenter(world, b.id)),
+        );
+      for (const h of houses) {
+        const goal = world.rng.pick(h.interior);
+        const path = pathTo(world, goal, ctx.visible);
+        if (path) {
+          s.path = path;
+          return newExec('explore', { targetHouse: h.id, targetPos: goal });
+        }
+      }
+      return null;
+    }
     const unexplored = world.houses
       .filter((h) => !s.enteredHouses.has(h.id) && h.id !== s.building)
       .sort(
@@ -426,9 +448,9 @@ const flee: ActionDef = {
     const threats = fleeThreats(ctx);
     const s = ctx.world.survivor;
     const nearest = threats.reduce((m, z) => Math.min(m, dist(z.pos, s.pos)), Infinity);
-    if (threats.length === 0 || nearest >= C.flee.triggerDistance)
-      return { raw: 0, c: { amenaza: 0 } };
-    const span = C.flee.triggerDistance - C.flee.panicDistance;
+    const trigger = C.flee.triggerDistance + postureFleeBonus(ctx.world);
+    if (threats.length === 0 || nearest >= trigger) return { raw: 0, c: { amenaza: 0 } };
+    const span = trigger - C.flee.panicDistance;
     const c = {
       cantidad: Math.min(1, C.flee.countBase + C.flee.countPerZombie * threats.length),
       cercania: clamp01(1 - (nearest - C.flee.panicDistance) / span),

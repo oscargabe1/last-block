@@ -32,7 +32,7 @@ export function scoreActions(ctx: AiContext): ActionScore[] {
       directiveWeight(a.id, d) *
       statWeight(a.id, s) *
       traitWeight(a.id, s, ctx.panic) *
-      postureWeight(a.id);
+      postureWeight(ctx.world, a.id);
     return { id: a.id, raw, weight, final: raw * weight, considerations: c };
   });
 }
