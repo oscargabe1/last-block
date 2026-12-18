@@ -2,6 +2,8 @@
 
 God sim de supervivencia zombie en pixel art isométrico. Versión: 15 dic 2026. Fuente editable: Claude Doc "Spec del juego: god sim de zombies isométrico".
 
+> **Estado (18 dic 2026):** el MVP (M0–M4) está implementado. Las decisiones que concretan o ajustan esta spec (valores de balance, formatos de arte, cómo se genera el mapa de Tiled, etc.) están en las notas de cada milestone en `docs/roadmap.md` y en `CLAUDE.md`. La sección "Dirección de arte" describe el arte del MVP; la nueva dirección de arte (v1) está en `docs/arte/prompt-claude-code-arte.md` y debe reflejarse aquí cuando se implemente.
+
 ## Visión general
 
 Un "god sim" de supervivencia zombie en pixel art isométrico: el jugador no controla al personaje, lo **prepara** (arquetipo, rasgos, equipo, estrategia) y luego lo **observa** sobrevivir 5 minutos en una cuadra de ciudad infestada. Nombre de trabajo: **Last Block** (provisional).

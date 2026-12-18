@@ -145,6 +145,21 @@ Cada milestone incluye un prompt listo para pegar en Claude Code.
 
 ---
 
+## Siguiente · Dirección de arte v1 (post-MVP)
+
+Rediseño visual sobre el MVP terminado. Fuente: `docs/arte/prompt-claude-code-arte.md` (instrucciones), `docs/arte/maquetas/` (maquetas PNG) y `docs/arte/generadores/` (código Python que generó las maquetas; es referencia de colores, proporciones y luz, no se copia tal cual). Una sección a la vez, con commits pequeños:
+
+- [ ] Escala de render ×2 fija (zoom solo entero: ×2 y ×3).
+- [ ] Personajes y zombie a 32×48 (pies en la fila 46), 4 direcciones + espejo; quieto, caminar (4), disparar, forcejear. **Detenerse tras Kane** (4 direcciones + caminar) para revisar el estilo.
+- [ ] Mapa: cuadra densa (8–12 edificios de 1–4 pisos, calle de 2 carriles, callejones de 1 tile, estacionamiento, patio con reja), nuevas texturas, ventanas encendidas/tapiadas/rotas, objetos (patrulla con torreta, barriles, sangre, basura), transparencia de edificios que tapan al personaje o a un zombie visible. Mantener la generación con semilla.
+- [ ] Luz: arte en colores de día apagados + oscuridad multiplicativa azul (ambiente ≈ 0.27, 0.31, 0.45), farolas de sodio, linterna, ventanas emisivas, torreta roja/azul, niebla suave y viñeta.
+- [ ] Pantalla de selección «Alineación» (franja policial con estaturas, personajes a ×6, foco en el elegido) y el mismo estilo en rasgos, equipo y directivas.
+- [ ] Actualizar `docs/spec.md` (Dirección de arte) y `art-src/STYLE.md` con las reglas nuevas.
+
+**Choques a resolver al empezar:** la paleta fija de 32 colores (`art-src/palette.json`) no incluye varios colores nuevos; los sprites actuales son 32×32 con pies en la fila 30 (`ACTOR_ORIGIN` en `src/render/assets.ts`); el mapa se genera desde un layout de 48×48 (`art-src/maps/block01.txt` → `npm run map`), y los edificios de 3–4 pisos necesitan muros más altos (hoy hay de 1 y 2 pisos); la oscuridad actual es un RenderTexture con "erase" (`src/render/Lighting.ts`), no multiplicativa.
+
+---
+
 ## Pendientes de diseño
 
 - [x] Valores de balance (tiempos, radios, puntos): primer ajuste hecho en M2–M4; seguir afinando con F3.

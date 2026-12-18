@@ -1,5 +1,7 @@
 # Hoja de estilo — Last Block
 
+> Describe el arte del MVP (M3). Hay una nueva dirección de arte (v1) en `docs/arte/prompt-claude-code-arte.md` que cambiará escala, tamaño de personajes, paleta, mapa y luz; al implementarla, actualiza este documento.
+
 Pixel art isométrico 2:1, de noche, urbano y apagado. Inspirado en `References/` (edificio con zombies para el exterior, cuarto acogedor para interiores), sin copiar ningún asset. La referencia con render 3D no se usa.
 
 ## Paleta
